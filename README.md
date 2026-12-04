@@ -3,7 +3,7 @@
 [![CI](https://github.com/CalmCampus-FV/CalmCampus/actions/workflows/ci.yml/badge.svg)](https://github.com/CalmCampus-FV/CalmCampus/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-[**cc.braunf.com**](https://cc.braunf.com/)
+[**calmcampus.app**](https://calmcampus.app/)
 
 This repository is the research and design archive of **CalmCampus**, a student project by Florian Braùn and Hélène David: a weekly wellbeing check-in that takes less than a minute and keeps every answer on the phone. It holds the early research work and design material. The product itself now lives in separate repositories (below).
 
