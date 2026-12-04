@@ -5,7 +5,7 @@
 [![CI](https://github.com/CalmCampus-FV/CalmApp/actions/workflows/ci.yml/badge.svg)](https://github.com/CalmCampus-FV/CalmApp/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-[cc.braunf.com](https://cc.braunf.com/)
+[calmcampus.app](https://calmcampus.app/)
 
 CalmCampus is a short check-in that helps students pause and find existing student support if they want it. It does not diagnose or treat anything, and it does not replace a doctor or student services.
 
