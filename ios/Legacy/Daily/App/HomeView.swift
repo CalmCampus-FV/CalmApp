@@ -81,7 +81,7 @@ struct HomeView: View {
 
     private func metric(_ label: String, _ value: Double?) -> some View {
         VStack(spacing: 2) {
-            Text(value.map { "\(Int($0))" } ?? "–").font(.headline.monospacedDigit())
+            Text(value.map { "\(Int($0))" } ?? "-").font(.headline.monospacedDigit())
             Text(label).font(.caption2).foregroundStyle(.secondary)
         }
         .frame(width: 52)

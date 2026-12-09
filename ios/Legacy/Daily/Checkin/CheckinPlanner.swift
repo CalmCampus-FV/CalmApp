@@ -64,7 +64,7 @@ enum CheckinPlanner {
     }
 
     /// Whether the answers suggest offering support resources after the check-in.
-    /// Not a diagnosis — just a gentle "here's who you can talk to".
+    /// Not a diagnosis, just a gentle "here's who you can talk to".
     static func shouldOfferSupport(_ answers: [String: Answer]) -> Bool {
         let mood = answers[QuestionBank.mood.id]?.scaleValue
         let stress = answers[QuestionBank.stress.id]?.scaleValue

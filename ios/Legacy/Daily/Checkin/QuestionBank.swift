@@ -1,6 +1,6 @@
 import Foundation
 
-/// All check-in wording in one place. DRAFT — to be reviewed by the team.
+/// All check-in wording in one place. DRAFT: to be reviewed by the team.
 ///
 /// Rules for editing:
 /// - Never change an `id`. Change wording or options → bump `version`.
@@ -8,7 +8,7 @@ import Foundation
 /// - No clinical screeners (PHQ/GAD items, scores with cutoffs) and no
 ///   self-harm questions: this is a wellness app, not a diagnostic one (EU MDR).
 enum QuestionBank {
-    // MARK: Core — every day
+    // MARK: Core: every day
 
     static let mood = Question(
         id: "mood", version: 1,
@@ -28,7 +28,7 @@ enum QuestionBank {
         kind: .scale(ScaleSpec(range: 1...5, lowLabel: "Not at all", highLabel: "Extremely")),
         tier: .core, cooldownDays: 0)
 
-    // MARK: Targeted — only when a rule fires
+    // MARK: Targeted: only when a rule fires
 
     /// Fallback when Apple Health has no sleep for last night (no wearable / no sleep schedule).
     static let sleepHours = Question(
@@ -78,7 +78,7 @@ enum QuestionBank {
         ], multiple: true),
         tier: .targeted, cooldownDays: 0)
 
-    // MARK: Rotating — weekly-ish context
+    // MARK: Rotating: weekly-ish context
 
     static let deadlineSoon = Question(
         id: "deadline_soon", version: 1,
