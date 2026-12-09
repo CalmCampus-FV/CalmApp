@@ -39,6 +39,8 @@ final class WordingTests: XCTestCase {
         "seconds", "secondes", "seconden", "\u{2014}", "\u{2013}",
         // No act-before-it-gets-worse claims, and support is framed as a choice, not a need.
         "build up", "opstapel", "s'accumulent", "en as besoin",
+        // The old "Worth a conversation" closing line (help-seeking lean).
+        "sort out what to do first", "bepalen wat je eerst doet", "voir par quoi commencer",
     ]
 
     func testNoBannedWordsInAnyLanguage() {
@@ -105,6 +107,12 @@ final class WordingTests: XCTestCase {
         for (label, text) in strings {
             XCTAssertNil(pattern.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)), "\(label): \(text)")
         }
+    }
+
+    func testWorthAConversationEndsWithTheApprovedLine() {
+        XCTAssertTrue(S.supportBody.text(.en).hasSuffix("Talking it through with someone can be a good first step."))
+        XCTAssertTrue(S.supportBody.text(.nl).hasSuffix("Erover praten met iemand kan een goede eerste stap zijn."))
+        XCTAssertTrue(S.supportBody.text(.fr).hasSuffix("En parler avec quelqu'un peut être un bon premier pas."))
     }
 
     func testCheckinIsDescribedAsLessThanAMinute() {
