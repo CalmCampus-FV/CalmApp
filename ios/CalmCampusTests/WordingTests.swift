@@ -36,7 +36,9 @@ final class WordingTests: XCTestCase {
     private let banned = [
         "detect", "détect", "diagnosis", "early sign", "early warning", "burnout", "burn-out",
         "premiers signes", "vroege signalen", "opspor", "repérer", "stop burnout", "reach the right support",
-        "seconds", "secondes", "seconden", "\u{2014}",
+        "seconds", "secondes", "seconden", "\u{2014}", "\u{2013}",
+        // No act-before-it-gets-worse claims, and support is framed as a choice, not a need.
+        "build up", "opstapel", "s'accumulent", "en as besoin",
     ]
 
     func testNoBannedWordsInAnyLanguage() {
@@ -50,6 +52,7 @@ final class WordingTests: XCTestCase {
     func testNoEmDashAnywhereIncludingDisclaimer() {
         for language in AppLanguage.allCases {
             XCTAssertFalse(S.disclaimer.text(language).contains("\u{2014}"))
+            XCTAssertFalse(S.disclaimer.text(language).contains("\u{2013}"))
         }
     }
 
