@@ -53,7 +53,7 @@ enum Answer: Equatable {
     }
 }
 
-/// A question the planner decided to ask, plus why — shown in the UI and stored
+/// A question the planner decided to ask, plus why, shown in the UI and stored
 /// with the answer, so "You slept 1.5 h less than usual" can be audited later.
 struct PlannedQuestion: Equatable {
     let question: Question

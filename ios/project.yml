@@ -29,8 +29,9 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIRequiresFullScreen: true
-    # Public v1 has no HealthKit: no entitlements file and no NSHealthShareUsageDescription.
-    # The daily / HealthKit code lives in Legacy/ and is not part of this target.
+    # The HealthKit entitlement and NSHealthShareUsageDescription are not wired up yet.
+    # Add them when the v1 sleep and step data is connected. The older daily check-in
+    # and HealthKit code lives in Legacy/ and is not part of this target.
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: co.lumenworks.calmcampus
@@ -42,7 +43,7 @@ targets:
     sources:
       - CalmCampusTests
       # The old daily planner and its tests keep running here. Pure Foundation code only;
-      # the daily UI, SwiftData model and HealthKit code stay out of every target.
+      # the old daily UI and SwiftData model stay out of every target; the Legacy HealthKit code is reused or rewritten when v1 sleep and step data is connected.
       - path: Legacy/DailyTests
       - path: Legacy/Daily/Checkin
         excludes:

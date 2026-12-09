@@ -6,17 +6,17 @@ This repository is the native iOS app: SwiftUI + SwiftData, XcodeGen, in `ios/`.
 
 - `ios/` - the iOS app (SwiftUI + SwiftData, XcodeGen).
   - `CalmCampus/` is the public v1 weekly check-in: `Weekly/` (questions, scoring, language, pure and unit-tested), `Data/WeeklyAnswer` (one row per question per week), `Localization/Strings.swift` (all copy in en/fr/nl), `Support/` (institution and emergency data from the Quivr config), `Reminder/` (local weekly notification), `Views/`.
-  - `Legacy/` holds the earlier daily adaptive check-in and HealthKit sleep and step code. It is not in the app target. The pure planner (`Legacy/Daily/Checkin`, minus the view) and its tests still compile into the test target so they stay green. HealthKit entitlements live in `Legacy/Daily/CalmCampus.entitlements`; restore them only when the daily product ships.
+  - `Legacy/` holds the earlier daily adaptive check-in and HealthKit sleep and step code. It is not in the app target. The pure planner (`Legacy/Daily/Checkin`, minus the view) and its tests still compile into the test target so they stay green. HealthKit entitlements live in `Legacy/Daily/CalmCampus.entitlements`; restore them when the v1 sleep and step data is connected.
 - `design/brand/` - app icon and colour palette.
 
 ## Public v1 (implemented in `ios/CalmCampus`)
 
-The first public App Store / TestFlight version is a weekly check-in students can download themselves, not a university-branded preview and not the daily HealthKit product.
+The first public App Store / TestFlight version is a weekly check-in students can download themselves, not a university-branded preview. The app target is this weekly check-in; the older daily check-in code lives in ios/Legacy/.
 
-- Four skippable yes/no questions about the past week, then a result screen, history, support and about.
+- Four skippable yes/no questions about the past week, then a result screen, history, support and about. The weekly check-in has at most four questions.
 - Languages: English, French and Dutch. Default to the device language when it is one of those three.
 - Full disclaimer on every screen: we are students, not medical professionals; CalmCampus does not diagnose or treat; we strongly suggest a doctor or student support. Answers stay on the phone.
-- No accounts, no analytics, no tracking, no HealthKit in v1. Keep the existing daily / HealthKit code in the repo but out of the v1 UI (move it aside, do not delete it).
+- Public v1 will combine optional HealthKit sleep and step data, read and processed only on the phone, with the weekly check-in. Screen time is planned. No accounts, no analytics, no tracking. Keep the existing daily check-in and HealthKit code in ios/Legacy/ (do not delete it).
 - No detection or "early signs" claims, no claim the app finds burnout, and no claim it gets students to seek help.
 - User-facing copy: no em dashes or en dashes, and keep the ù in Braùn. `WordingTests` enforces the banned words (detect, diagnosis, early signs, burnout, time in seconds) and both dashes across all three languages; add new copy to `Strings.swift` so it is checked.
 - Scoring counts yes answers only (0 steady, 1 notice, 2 support, 3+ care). Never show a count like "3 of 4".

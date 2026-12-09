@@ -20,7 +20,7 @@ struct CheckinContext: Equatable {
 
     /// Build the context from daily summaries (any order) and the ask history.
     /// Baselines use only days *before* the one being compared, and only once
-    /// there are enough real days — no baseline beats a made-up one.
+    /// there are enough real days; no baseline beats a made-up one.
     static func make(summaries: [DaySummary], lastAsked: [String: Date],
                      now: Date = .now, calendar: Calendar = .current) -> CheckinContext {
         let today = calendar.startOfDay(for: now)

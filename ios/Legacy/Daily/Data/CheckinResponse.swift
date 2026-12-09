@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// One stored answer — a flat row per question per day.
+/// One stored answer: a flat row per question per day.
 ///
 /// "Answered" and "skipped" are both rows; "not asked" is the absence of a row.
 /// Keeping those three apart matters for analysis: a skipped stress question is

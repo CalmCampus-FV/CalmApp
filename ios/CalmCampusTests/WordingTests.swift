@@ -110,9 +110,9 @@ final class WordingTests: XCTestCase {
     }
 
     func testWorthAConversationEndsWithTheApprovedLine() {
-        XCTAssertTrue(S.supportBody.text(.en).hasSuffix("Talking it through with someone can be a good first step."))
-        XCTAssertTrue(S.supportBody.text(.nl).hasSuffix("Erover praten met iemand kan een goede eerste stap zijn."))
-        XCTAssertTrue(S.supportBody.text(.fr).hasSuffix("En parler avec quelqu'un peut être un bon premier pas."))
+        XCTAssertTrue(S.supportBody.text(.en).hasSuffix("talk to someone. Talking it through can be a good first step."))
+        XCTAssertTrue(S.supportBody.text(.nl).hasSuffix("met iemand te praten. Erover praten kan een goede eerste stap zijn."))
+        XCTAssertTrue(S.supportBody.text(.fr).hasSuffix("parler à quelqu'un. En parler peut être un bon premier pas."))
     }
 
     func testCheckinIsDescribedAsLessThanAMinute() {
