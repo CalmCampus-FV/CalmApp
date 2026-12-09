@@ -10,7 +10,7 @@ Include what you found, how to reproduce it, and the impact. You can expect an i
 
 ## Scope
 
-In scope: the code in this repository, including anything that could cause user data to leave the device, and weaknesses in how the on-device model's safety path is used.
+In scope: the code in this repository, including anything that could cause user data to leave the device.
 
 The project is pre-release, so there are no supported versions yet; fixes land on `main`.
 

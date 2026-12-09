@@ -18,7 +18,7 @@ The first public App Store / TestFlight version is a weekly check-in students ca
 - Full disclaimer on every screen: we are students, not medical professionals; CalmCampus does not diagnose or treat; we strongly suggest a doctor or student support. Answers stay on the phone.
 - No accounts, no analytics, no tracking, no HealthKit in v1. Keep the existing daily / HealthKit code in the repo but out of the v1 UI (move it aside, do not delete it).
 - No detection or "early signs" claims, no claim the app finds burnout, and no claim it gets students to seek help.
-- User-facing copy: no em dashes, and keep the ù in Braùn. `WordingTests` enforces the banned words (detect, diagnosis, early signs, burnout, time in seconds) across all three languages; add new copy to `Strings.swift` so it is checked.
+- User-facing copy: no em dashes or en dashes, and keep the ù in Braùn. `WordingTests` enforces the banned words (detect, diagnosis, early signs, burnout, time in seconds) and both dashes across all three languages; add new copy to `Strings.swift` so it is checked.
 - Scoring counts yes answers only (0 steady, 1 notice, 2 support, 3+ care). Never show a count like "3 of 4".
 
 ## Commands

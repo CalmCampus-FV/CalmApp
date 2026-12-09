@@ -1,7 +1,7 @@
 import Foundation
 
-/// A string in the three app languages. `fr` is optional because the partner
-/// service text we copied only exists in Dutch and English; French falls back to English.
+/// A string in the three app languages. `fr` is optional because the copied support
+/// service text only exists in Dutch and English; French falls back to English.
 struct LocalizedText: Equatable {
     let en: String
     let nl: String

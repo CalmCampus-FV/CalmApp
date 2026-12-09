@@ -2,7 +2,7 @@ import Foundation
 
 /// Every user-facing string in the three app languages. Kept in code (not .strings files) so
 /// the language can be switched at runtime and so unit tests can check all of it.
-/// Wording rules live in CLAUDE.md: no em dashes, wellness wording, no detection claims.
+/// Wording rules live in CLAUDE.md: no em or en dashes, wellness wording, no detection claims.
 enum S: String, CaseIterable {
     case disclaimer, staysOnPhone
     case welcomeTitle, welcomeLead, welcomePoint1, welcomePoint2, welcomePoint3, welcomeStart
@@ -129,9 +129,9 @@ enum S: String, CaseIterable {
                        "Tu as répondu oui à une question. C'est courant, et cela mérite une petite pause. En parler allège souvent les choses."),
         .supportPill: t("Worth a conversation", "Een gesprek waard", "Une conversation utile"),
         .supportTitle: t("A few things stood out", "Een paar dingen vielen op", "Quelques choses ressortent"),
-        .supportBody: t("You answered yes to more than one question. This could be a good moment to talk to someone. One conversation can help you sort out what to do first.",
-                        "Je antwoordde op meer dan één vraag ja. Dit kan een goed moment zijn om met iemand te praten. Eén gesprek kan je helpen om te bepalen wat je eerst doet.",
-                        "Tu as répondu oui à plus d'une question. Ce pourrait être un bon moment pour parler à quelqu'un. Une conversation peut aider à voir par quoi commencer."),
+        .supportBody: t("You answered yes to more than one question. This could be a good moment to talk to someone. Talking it through with someone can be a good first step.",
+                        "Je antwoordde op meer dan één vraag ja. Dit kan een goed moment zijn om met iemand te praten. Erover praten met iemand kan een goede eerste stap zijn.",
+                        "Tu as répondu oui à plus d'une question. Ce pourrait être un bon moment pour parler à quelqu'un. En parler avec quelqu'un peut être un bon premier pas."),
         .carePill: t("Take care", "Zorg goed voor jezelf", "Prends soin de toi"),
         .careTitle: t("This week sounds heavy", "Deze week klinkt zwaar", "Cette semaine semble lourde"),
         .careBody: t("Several of your answers were yes. You do not have to carry that alone. A doctor or your student support can look at the whole picture with you, and asking for help is a normal thing to do.",
