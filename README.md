@@ -28,6 +28,15 @@ xcodebuild test -project ios/CalmCampus.xcodeproj -scheme CalmCampus \
   -destination 'platform=iOS Simulator,name=iPhone 16'
 ```
 
+## Releasing to TestFlight
+
+- Bundle ID `app.calmcampus.ios` (tests `app.calmcampus.ios.tests`, never registered). It cannot change once the App Store Connect record exists.
+- Signing is automatic with the paid team set in `DEVELOPMENT_TEAM` in `ios/project.yml`. Add capabilities in `project.yml`, not in the Xcode UI: the project is regenerated and Xcode ticks vanish.
+- Version (`MARKETING_VERSION`) stays `1.0` for the TestFlight phase. Before every archive, raise the build number (`CURRENT_PROJECT_VERSION`) in `ios/project.yml` and commit it. Each upload needs a higher build than any already uploaded, including rejected or deleted ones. `Info.plist` reads both values from there.
+- `ITSAppUsesNonExemptEncryption` is `NO` (only OS encryption, no network calls of its own). `ios/CalmCampus/Resources/PrivacyInfo.xcprivacy` declares no tracking, no collected data and the UserDefaults API (reason CA92.1).
+- Archive: `cd ios && xcodegen generate && open -a Xcode CalmCampus.xcodeproj`, scheme CalmCampus, destination Any iOS Device, Product, Archive, then Distribute App, App Store Connect, Upload.
+- When HealthKit lands, add the HealthKit entitlement and `NSHealthShareUsageDescription` to the CalmCampus target in `project.yml` (no `NSHealthUpdateUsageDescription`: the app never writes to Health), and update the in-app "Your data" text.
+
 ## Design principles
 
 - All data stays on the phone. No cloud storage, analytics or accounts.
