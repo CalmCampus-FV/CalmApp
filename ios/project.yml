@@ -48,6 +48,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.calmcampus.ios
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # iPhone only. Set on the target because XcodeGen's target default (1,2) overrides the project setting.
+        TARGETED_DEVICE_FAMILY: "1"
 
   CalmCampusTests:
     type: bundle.unit-test
