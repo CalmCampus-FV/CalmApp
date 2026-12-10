@@ -35,7 +35,9 @@ xcodebuild test -project ios/CalmCampus.xcodeproj -scheme CalmCampus \
 3. In Xcode, archive the CalmCampus scheme for Any iOS Device (Product, Archive).
 4. Upload the archive from the Xcode Organizer (Distribute App, TestFlight).
 
-Capabilities and signing settings come from `ios/project.yml`, never from the Xcode UI, because the project is regenerated. The HealthKit entitlement and the Health usage string are declared there too.
+Capabilities and signing settings come from `ios/project.yml`, never from the Xcode UI, because the project is regenerated. The HealthKit entitlement and both Health usage strings (read and write) are declared there too.
+
+The App ID `app.calmcampus.ios` must have HealthKit enabled at developer.apple.com. The privacy policy URL for App Store Connect is https://calmcampus.app/privacy/ (live after the CalmWeb PR).
 
 ## Design principles
 
