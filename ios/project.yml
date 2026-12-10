@@ -14,7 +14,7 @@ settings:
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "1.0"
     # Increase this by 1 before every TestFlight upload. Edit here, not in Xcode.
-    CURRENT_PROJECT_VERSION: "1"
+    CURRENT_PROJECT_VERSION: "2"
     TARGETED_DEVICE_FAMILY: "1"
 
 targets:
@@ -36,8 +36,11 @@ targets:
         CFBundleLocalizations: [en, fr, nl]
         # English fallback. The system sheet uses the en, nl and fr InfoPlist.strings in Resources/.
         NSHealthShareUsageDescription: "CalmCampus reads your sleep and steps from Apple Health, only on this iPhone, to show how your week is going next to your check-in answers. Nothing leaves your phone. You can say no and still use the app."
-    # Read only Apple Health (sleep and steps), in the foreground only: no write usage string,
-    # no background delivery, no background mode, no health records. The older daily check-in
+        # Apple refuses uploads with the HealthKit entitlement and no write purpose string (ITMS-90683),
+        # even for read only apps. The app never writes: requestAuthorization uses toShare: [].
+        NSHealthUpdateUsageDescription: "CalmCampus never writes anything to Apple Health. It only reads your sleep and steps, on this iPhone."
+    # Read only Apple Health (sleep and steps), in the foreground only: never writes (the write
+    # purpose string above only says so), no background delivery, no background mode, no health records. The older daily check-in
     # lives in Legacy/ and is not part of this target.
     entitlements:
       path: CalmCampus/CalmCampus.entitlements

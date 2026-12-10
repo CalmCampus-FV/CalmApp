@@ -69,9 +69,18 @@ final class HealthWordingAndConfigTests: XCTestCase {
         }
     }
 
-    func testNoWriteBackgroundOrRequiredCapabilityKeys() {
+    /// Apple requires a write purpose string whenever the HealthKit entitlement is present (ITMS-90683).
+    /// The app never writes, so the string must say exactly that and claim nothing else.
+    func testWriteUsageStringOnlySaysTheAppNeverWrites() throws {
+        let text = try XCTUnwrap(appBundle.object(forInfoDictionaryKey: "NSHealthUpdateUsageDescription") as? String)
+        XCTAssertTrue(text.contains("never writes"))
+        for word in dashes + ["diagnose", "detect", "predict"] {
+            XCTAssertFalse(text.lowercased().contains(word), "write usage string contains \"\(word)\"")
+        }
+    }
+
+    func testNoBackgroundOrRequiredCapabilityKeys() {
         let info = appBundle.infoDictionary ?? [:]
-        XCTAssertNil(info["NSHealthUpdateUsageDescription"])
         XCTAssertNil(info["UIBackgroundModes"])
         XCTAssertNil(info["UIRequiredDeviceCapabilities"])
     }
@@ -83,8 +92,12 @@ final class HealthWordingAndConfigTests: XCTestCase {
             let table = try XCTUnwrap(NSDictionary(contentsOfFile: path) as? [String: String])
             let text = try XCTUnwrap(table["NSHealthShareUsageDescription"], "\(language) has no usage text")
             XCTAssertFalse(text.isEmpty)
-            XCTAssertNil(table["NSHealthUpdateUsageDescription"])
-            for word in dashes { XCTAssertFalse(text.contains(word), "\(language) usage text has a dash") }
+            let write = try XCTUnwrap(table["NSHealthUpdateUsageDescription"], "\(language) has no write purpose text")
+            XCTAssertFalse(write.isEmpty)
+            for word in dashes {
+                XCTAssertFalse(text.contains(word), "\(language) usage text has a dash")
+                XCTAssertFalse(write.contains(word), "\(language) write purpose text has a dash")
+            }
         }
     }
 }
