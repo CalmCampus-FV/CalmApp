@@ -28,6 +28,15 @@ xcodebuild test -project ios/CalmCampus.xcodeproj -scheme CalmCampus \
   -destination 'platform=iOS Simulator,name=iPhone 16'
 ```
 
+## Releasing to TestFlight
+
+1. Increase `CURRENT_PROJECT_VERSION` by 1 in `ios/project.yml` (and `MARKETING_VERSION` for a new version).
+2. Run `cd ios && xcodegen generate`.
+3. In Xcode, archive the CalmCampus scheme for Any iOS Device (Product, Archive).
+4. Upload the archive from the Xcode Organizer (Distribute App, TestFlight).
+
+Capabilities and signing settings come from `ios/project.yml`, never from the Xcode UI, because the project is regenerated. The HealthKit entitlement and the Health usage string are declared there too.
+
 ## Design principles
 
 - All data stays on the phone. No cloud storage, analytics or accounts.
