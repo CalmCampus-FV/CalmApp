@@ -4,7 +4,7 @@ Run on a real iPhone with a dev or TestFlight build signed with the paid team. T
 
 - [ ] Fresh install: welcome screen, no Health sheet, no notification sheet.
 - [ ] Check-in tab: Apple Health card with "Connect Apple Health (optional)".
-- [ ] Tap Connect: the system Health sheet appears, shows the usage text from InfoPlist.strings word for word in the device language, lists only Sleep and Steps, and has no "Turn On All" write category.
+- [ ] Tap Connect: the system Health sheet appears, shows the usage text from InfoPlist.strings word for word in the device language, lists only Sleep and Steps, and has no write category (the write purpose string exists only because Apple requires it; the app asks for no write access).
 - [ ] Allow both: after a moment the card shows past 7 days sleep and steps (with a Watch or manual entries in Health), or "not enough days yet" next to the usual line.
 - [ ] Deny both on a second fresh install: card shows the no-data state, and the check-in, result, history, support, reminder and delete all work, no crash.
 - [ ] Allow only steps: only the steps row shows. Allow only sleep: only the sleep row shows.
