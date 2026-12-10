@@ -4,7 +4,7 @@ import XCTest
 /// Apple Health copy and configuration: read only, honest wording, localised permission text.
 final class HealthWordingAndConfigTests: XCTestCase {
     private let healthKeys: [S] = [
-        .healthHeading, .healthIntro, .healthConnect, .healthHide, .healthAccessNote, .healthWeekTitle,
+        .healthHeading, .healthIntro, .healthCardIntro, .healthScreenTime, .healthConnect, .healthHide, .healthAccessNote, .healthWeekTitle,
         .healthSleepLine, .healthStepsLine, .healthHoursMinutes, .healthUsualLine,
         .healthLower, .healthAbout, .healthHigher, .healthNotEnough, .healthShownHere,
         .healthLoading, .healthNoData, .healthUnavailable, .welcomePoint4,
@@ -46,7 +46,8 @@ final class HealthWordingAndConfigTests: XCTestCase {
         XCTAssertFalse(en.contains("Health is planned"))
         XCTAssertTrue(S.privacyBody.text(.nl).contains("Gezondheid-app"))
         XCTAssertTrue(S.privacyBody.text(.fr).contains("app Santé"))
-        XCTAssertTrue(S.healthIntro.text(.en).contains("Screen time is planned."))
+        XCTAssertEqual(S.healthScreenTime.text(.en), "Screen time is planned.")
+        XCTAssertTrue(S.healthNoData.text(.en).contains("Settings, Privacy and Security, Health"))
         XCTAssertTrue(S.deleteBody.text(.en).contains("managed by iOS"))
     }
 
@@ -54,6 +55,7 @@ final class HealthWordingAndConfigTests: XCTestCase {
         // The connect state explains; it shows no numbers or placeholders.
         for language in AppLanguage.allCases {
             XCTAssertNil(S.healthIntro.text(language).rangeOfCharacter(from: .decimalDigits))
+            XCTAssertNil(S.healthCardIntro.text(language).rangeOfCharacter(from: .decimalDigits))
         }
     }
 
@@ -82,7 +84,9 @@ final class HealthWordingAndConfigTests: XCTestCase {
     func testNoBackgroundOrRequiredCapabilityKeys() {
         let info = appBundle.infoDictionary ?? [:]
         XCTAssertNil(info["UIBackgroundModes"])
-        XCTAssertNil(info["UIRequiredDeviceCapabilities"])
+        // Device builds get "arm64" from Xcode; the app must never require HealthKit to install.
+        let capabilities = info["UIRequiredDeviceCapabilities"] as? [String] ?? []
+        XCTAssertFalse(capabilities.contains("healthkit"))
     }
 
     func testPermissionTextIsLocalisedInAllThreeLanguages() throws {

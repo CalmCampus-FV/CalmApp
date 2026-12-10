@@ -9,7 +9,7 @@ struct HealthCardView: View {
     var body: some View {
         GroupBox {
             VStack(alignment: .leading, spacing: 12) {
-                HealthStatusView()
+                HealthStatusView(intro: .healthCardIntro)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         } label: {
@@ -23,6 +23,8 @@ struct HealthCardView: View {
 
 /// What Apple Health shows right now, shared by the home card and the About section.
 struct HealthStatusView: View {
+    /// Shown above the connect button; nil when the screen already explains Apple Health.
+    var intro: S?
     @Environment(AppSettings.self) private var settings
     @Environment(HealthModel.self) private var health
 
@@ -31,7 +33,7 @@ struct HealthStatusView: View {
         case .unavailable:
             Text(settings.text(.healthUnavailable))
         case .notConnected:
-            Text(settings.text(.healthIntro))
+            if let intro { Text(settings.text(intro)) }
             HealthConnectButton()
         case .loading:
             HStack(spacing: 8) {
@@ -41,7 +43,6 @@ struct HealthStatusView: View {
             .accessibilityElement(children: .combine)
         case .noData:
             Text(settings.text(.healthNoData))
-            Text(settings.text(.healthAccessNote)).font(.footnote).foregroundStyle(.secondary)
         case .ready(let picture):
             Text(settings.text(.healthWeekTitle)).font(.subheadline.weight(.semibold))
             if let sleep = picture.sleep {

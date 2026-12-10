@@ -33,13 +33,12 @@ struct AboutView: View {
                 } header: { Text(settings.text(.reminderHeading)) }
 
                 Section {
+                    Text(settings.text(.healthIntro))
+                    Text(settings.text(.healthScreenTime))
+                    HealthStatusView(intro: nil)
                     if settings.healthConnected {
-                        Text(settings.text(.healthIntro))
-                        HealthStatusView()
                         Button(settings.text(.healthHide)) { settings.healthConnected = false }
                         Text(settings.text(.healthAccessNote)).font(.footnote).foregroundStyle(.secondary)
-                    } else {
-                        HealthStatusView()
                     }
                 } header: { Text(settings.text(.healthHeading)) }
                 .task(id: settings.healthConnected) {
