@@ -5,6 +5,7 @@ struct AboutView: View {
     static let contactEmail = "contact@calm.braunf.com"
 
     @Environment(AppSettings.self) private var settings
+    @Environment(HealthModel.self) private var health
     @Environment(\.modelContext) private var modelContext
     @Environment(\.openURL) private var openURL
     @State private var confirmDelete = false
@@ -30,6 +31,20 @@ struct AboutView: View {
                         Text(settings.text(.reminderDenied)).font(.footnote)
                     }
                 } header: { Text(settings.text(.reminderHeading)) }
+
+                Section {
+                    if settings.healthConnected {
+                        Text(settings.text(.healthIntro))
+                        HealthStatusView()
+                        Button(settings.text(.healthHide)) { settings.healthConnected = false }
+                        Text(settings.text(.healthAccessNote)).font(.footnote).foregroundStyle(.secondary)
+                    } else {
+                        HealthStatusView()
+                    }
+                } header: { Text(settings.text(.healthHeading)) }
+                .task(id: settings.healthConnected) {
+                    await health.refresh(connected: settings.healthConnected)
+                }
 
                 Section {
                     Text(settings.text(.privacyBody))

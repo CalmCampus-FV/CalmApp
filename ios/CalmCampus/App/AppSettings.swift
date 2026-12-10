@@ -9,7 +9,8 @@ final class AppSettings {
         static let institution = "settings.institution"
         static let welcomeSeen = "settings.welcomeSeen"
         static let reminder = "settings.reminder"
-        static let all = [language, institution, welcomeSeen, reminder]
+        static let health = "settings.health"
+        static let all = [language, institution, welcomeSeen, reminder, health]
     }
 
     private let defaults: UserDefaults
@@ -28,6 +29,11 @@ final class AppSettings {
     var reminderEnabled: Bool {
         didSet { defaults.set(reminderEnabled, forKey: Key.reminder) }
     }
+    /// The person chose to connect Apple Health. Only this choice is stored, never a Health
+    /// value. The permission itself stays under iOS control.
+    var healthConnected: Bool {
+        didSet { defaults.set(healthConnected, forKey: Key.health) }
+    }
 
     init(defaults: UserDefaults = .standard,
          deviceLanguage: @escaping () -> AppLanguage = { AppLanguage.fromDevice() }) {
@@ -37,6 +43,7 @@ final class AppSettings {
         institutionID = defaults.string(forKey: Key.institution)
         welcomeSeen = defaults.bool(forKey: Key.welcomeSeen)
         reminderEnabled = defaults.bool(forKey: Key.reminder)
+        healthConnected = defaults.bool(forKey: Key.health)
     }
 
     var language: AppLanguage { languageOverride ?? deviceLanguage() }
@@ -46,12 +53,14 @@ final class AppSettings {
         String(format: key.text(language), locale: language.locale, arguments: args)
     }
 
-    /// Back to a fresh install: language follows the device, no institution, no reminder.
+    /// Back to a fresh install: language follows the device, no institution, no reminder,
+    /// Apple Health not connected (the iOS permission itself is managed in Settings).
     /// The welcome screen is not shown again, so the student sees the "deleted" confirmation.
     func reset() {
         languageOverride = nil
         institutionID = nil
         reminderEnabled = false
+        healthConnected = false
         Key.all.forEach(defaults.removeObject(forKey:))
         defaults.set(welcomeSeen, forKey: Key.welcomeSeen)
     }

@@ -8,7 +8,7 @@ struct WelcomeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     Text(settings.text(.welcomeLead)).font(.title3)
-                    ForEach([S.welcomePoint1, .welcomePoint2, .welcomePoint3], id: \.self) { point in
+                    ForEach([S.welcomePoint1, .welcomePoint2, .welcomePoint3, .welcomePoint4], id: \.self) { point in
                         Label(settings.text(point), systemImage: "checkmark")
                     }
                     LanguagePicker().pickerStyle(.menu)

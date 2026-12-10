@@ -29,9 +29,17 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIRequiresFullScreen: true
-    # The HealthKit entitlement and NSHealthShareUsageDescription are not wired up yet.
-    # Add them when the v1 sleep and step data is connected. The older daily check-in
-    # and HealthKit code lives in Legacy/ and is not part of this target.
+        CFBundleLocalizations: [en, fr, nl]
+        # English fallback. The system sheet uses the en, nl and fr InfoPlist.strings in Resources/.
+        NSHealthShareUsageDescription: "CalmCampus reads your sleep and steps from Apple Health, only on this iPhone, to show how your week is going next to your check-in answers. Nothing leaves your phone. You can say no and still use the app."
+    # Read only Apple Health (sleep and steps), in the foreground only: no write usage string,
+    # no background delivery, no background mode, no health records. The older daily check-in
+    # lives in Legacy/ and is not part of this target.
+    entitlements:
+      path: CalmCampus/CalmCampus.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: co.lumenworks.calmcampus
@@ -43,13 +51,12 @@ targets:
     sources:
       - CalmCampusTests
       # The old daily planner and its tests keep running here. Pure Foundation code only;
-      # the old daily UI and SwiftData model stay out of every target; the Legacy HealthKit code is reused or rewritten when v1 sleep and step data is connected.
+      # the old daily UI and SwiftData model stay out of every target. SleepSegment now lives
+      # in the app (CalmCampus/Health) and reaches the tests through @testable import.
       - path: Legacy/DailyTests
       - path: Legacy/Daily/Checkin
         excludes:
           - CheckinView.swift
-      # Foundation-only value type used by the planner tests. Not HealthSignals.swift (HealthKit).
-      - path: Legacy/Daily/Sensing/SleepSegment.swift
     dependencies:
       - target: CalmCampus
     settings:

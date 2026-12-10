@@ -1,0 +1,131 @@
+import XCTest
+@testable import CalmCampus
+
+final class WeekPictureTests: XCTestCase {
+    private let calendar = HealthFixtures.calendar
+    private let now = HealthFixtures.now
+    private func make(_ days: [HealthDay]) -> WeekPicture { WeekPicture.make(days: days, now: now, calendar: calendar) }
+    private func day(_ offset: Int) -> Date { HealthFixtures.day(offset) }
+
+    func testNormalWeekIsAboutUsual() {
+        let picture = make(HealthFixtures.days(week: 7, 8000, usual: 7, 8000))
+        XCTAssertEqual(picture.sleep, .init(thisWeek: 7, usual: 7, relation: .about))
+        XCTAssertEqual(picture.steps, .init(thisWeek: 8000, usual: 8000, relation: .about))
+    }
+
+    func testLowerWeek() {
+        let picture = make(HealthFixtures.days(week: 5, 3000, usual: 7.5, 8000))
+        XCTAssertEqual(picture.sleep?.relation, .lower)
+        XCTAssertEqual(picture.steps?.relation, .lower)
+        XCTAssertEqual(picture.steps?.thisWeek, 3000)
+        XCTAssertEqual(picture.steps?.usual, 8000)
+    }
+
+    func testHigherWeek() {
+        let picture = make(HealthFixtures.days(week: 9, 12000, usual: 7, 8000))
+        XCTAssertEqual(picture.sleep?.relation, .higher)
+        XCTAssertEqual(picture.steps?.relation, .higher)
+    }
+
+    func testBoundariesReadAsAbout() {
+        XCTAssertEqual(make(HealthFixtures.days(week: nil, 8500, usual: nil, 10000)).steps?.relation, .about)
+        XCTAssertEqual(make(HealthFixtures.days(week: nil, 11500, usual: nil, 10000)).steps?.relation, .about)
+        XCTAssertEqual(make(HealthFixtures.days(week: nil, 8499, usual: nil, 10000)).steps?.relation, .lower)
+        XCTAssertEqual(make(HealthFixtures.days(week: nil, 11501, usual: nil, 10000)).steps?.relation, .higher)
+        XCTAssertEqual(WeekPicture.relation(0.85, 1), .about)
+        XCTAssertEqual(WeekPicture.relation(1.15, 1), .about)
+        XCTAssertEqual(WeekPicture.tolerance, 0.15)
+    }
+
+    func testUsualOfZeroGivesNoRelation() {
+        XCTAssertNil(WeekPicture.relation(5, 0))
+        let picture = make(HealthFixtures.days(week: nil, 4000, usual: nil, 0))
+        XCTAssertEqual(picture.steps?.usual, 0)
+        XCTAssertNil(picture.steps?.relation)
+    }
+
+    func testEmptyInputGivesNothing() {
+        XCTAssertEqual(make([]), WeekPicture(sleep: nil, steps: nil))
+    }
+
+    func testFewerThanFourDaysInTheWeekHidesThatMetric() {
+        var days = HealthFixtures.days(week: 7, 8000, usual: 7, 8000)
+        for back in 1...4 { days[back - 1].asleepHours = nil } // 3 sleep days left this week
+        let picture = make(days)
+        XCTAssertNil(picture.sleep)
+        XCTAssertNotNil(picture.steps)
+    }
+
+    func testOnlySleepPresentGivesOnlySleep() {
+        let picture = make(HealthFixtures.days(week: 7, nil, usual: 7, nil))
+        XCTAssertNotNil(picture.sleep)
+        XCTAssertNil(picture.steps)
+    }
+
+    func testFewerThanSevenUsualDaysGivesNoComparison() {
+        XCTAssertEqual(WeekPicture.minimumUsualDays, 7)
+        let week = (1...7).map { HealthDay(day: day(-$0), steps: 8000, asleepHours: 7) }
+        let usual = (8...13).map { HealthDay(day: day(-$0), steps: 8000, asleepHours: 7) } // 6 days
+        let picture = make(week + usual)
+        XCTAssertEqual(picture.sleep, .init(thisWeek: 7, usual: nil, relation: nil))
+        XCTAssertEqual(picture.steps, .init(thisWeek: 8000, usual: nil, relation: nil))
+    }
+
+    func testMissingDaysAreNeverZero() {
+        // Four real days at 8000 and three missing days: the week is 8000, not dragged down.
+        var days = HealthFixtures.days(week: nil, 8000, usual: nil, 8000)
+        for back in 1...3 { days[back - 1].steps = nil }
+        for back in 8...20 { days[back - 1].steps = nil } // 8 usual days left
+        let picture = make(days)
+        XCTAssertEqual(picture.steps, .init(thisWeek: 8000, usual: 8000, relation: .about))
+        // Absent days (no entry at all) behave the same.
+        let sparse = [1, 3, 5, 7].map { HealthDay(day: day(-$0), steps: 8000, asleepHours: nil) }
+            + (8...15).map { HealthDay(day: day(-$0), steps: 8000, asleepHours: nil) }
+        XCTAssertEqual(make(sparse).steps?.thisWeek, 8000)
+    }
+
+    func testMedianIgnoresOneLongWalk() {
+        var days = HealthFixtures.days(week: nil, 8000, usual: nil, 8000)
+        days[0].steps = 40000
+        XCTAssertEqual(make(days).steps?.thisWeek, 8000)
+        XCTAssertEqual(make(days).steps?.relation, .about)
+    }
+
+    func testTodaysPartialDayIsIgnored() {
+        var days = HealthFixtures.days(week: nil, 8000, usual: nil, 8000)
+        days.append(HealthDay(day: HealthFixtures.today, steps: 100, asleepHours: 2))
+        let picture = make(days)
+        XCTAssertEqual(picture.steps?.thisWeek, 8000)
+        XCTAssertNil(picture.sleep)
+    }
+
+    func testDaysOlderThanTheUsualAreIgnored() {
+        let old = (29...40).map { HealthDay(day: day(-$0), steps: 100, asleepHours: 1) }
+        let picture = make(HealthFixtures.days(week: 7, 8000, usual: 7, 8000) + old)
+        XCTAssertEqual(picture.steps?.usual, 8000)
+        XCTAssertEqual(picture.sleep?.usual, 7)
+    }
+
+    func testSeveralSleepSourcesOnOneNightAreNotDoubleCounted() {
+        let night = day(-1)
+        let totals = SleepSegment.nightlyTotals([
+            SleepSegment(day: night, source: "com.whoop", hours: 4),
+            SleepSegment(day: night, source: "com.whoop", hours: 3),
+            SleepSegment(day: night, source: "com.apple.health", hours: 6.5),
+        ])
+        XCTAssertEqual(totals[night], 7)
+        var days = HealthFixtures.days(week: 7, nil, usual: 7, nil)
+        days[0].asleepHours = totals[night]
+        XCTAssertEqual(make(days).sleep?.thisWeek, 7)
+    }
+
+    func testFormatting() {
+        XCTAssertEqual(HealthFormat.sleep(hours: 6 + 40.0 / 60, language: .en), "6 h 40 min")
+        XCTAssertEqual(HealthFormat.sleep(hours: 7.02, language: .nl), "7 u 00 min")
+        XCTAssertEqual(HealthFormat.sleep(hours: 7 + 10.0 / 60, language: .fr), "7 h 10 min")
+        XCTAssertEqual(HealthFormat.steps(7212, language: .en), "7,200")
+        XCTAssertEqual(HealthFormat.steps(7212, language: .nl), "7.200")
+        XCTAssertTrue(HealthFormat.steps(7212, language: .fr).hasSuffix("200"))
+        XCTAssertFalse(HealthFormat.steps(7212, language: .fr).contains(","))
+    }
+}

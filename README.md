@@ -13,7 +13,7 @@ CalmCampus is a short, private check-in that gives students a picture of how the
 
 ## Status
 
-This repository holds the native iOS app (SwiftUI + SwiftData, iOS 17+). The current code is a daily adaptive check-in that uses optional HealthKit sleep and step data, processed only on the phone. The first public version, for TestFlight and later the App Store, will combine optional sleep and step data, processed only on the phone, with a weekly check-in of at most four questions, in English, French and Dutch, with no accounts and no analytics. Screen time is planned.
+This repository holds the native iOS app (SwiftUI + SwiftData, iOS 17+). The app is a weekly check-in of at most four skippable yes or no questions, in English, French and Dutch, with no accounts and no analytics. It is the first public version, for TestFlight and later the App Store. If the student chooses to connect it, the app also reads sleep and steps from Apple Health (read only, optional, processed only on the phone and never stored) and shows the past 7 days next to the student's own usual week. That code lives in `ios/CalmCampus/Health/`, and the HealthKit entitlement is declared in `ios/project.yml`. The earlier daily adaptive check-in planner is kept in `ios/Legacy/` for reference and its tests. Screen time is planned.
 
 The website lives in [CalmCampus-FV/CalmWeb](https://github.com/CalmCampus-FV/CalmWeb), university demos in [CalmCampus-FV/CalmUni](https://github.com/CalmCampus-FV/CalmUni), company demos in [CalmCampus-FV/CalmBiz](https://github.com/CalmCampus-FV/CalmBiz), and the research and design archive in [CalmCampus-FV/CalmCampus](https://github.com/CalmCampus-FV/CalmCampus).
 
