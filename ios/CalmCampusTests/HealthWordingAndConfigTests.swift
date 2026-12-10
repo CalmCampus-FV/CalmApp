@@ -11,7 +11,7 @@ final class HealthWordingAndConfigTests: XCTestCase {
     ]
     private let claimWords = ["diagnos", "detect", "détect", "predict", "prédi", "voorspel", "prevent", "spot "]
     private let judgementWords = ["good", "bad", "healthy", "unhealthy", "goed", "slecht", "bon ", "mauvais"]
-    private let locationWords = ["location", "locatie", "localisation", "gps"]
+    private let placeWords = ["location", "locatie", "localisation", "gps"]
     private let dashes = ["\u{2014}", "\u{2013}"]
 
     func testHealthKeysAreCoveredByWordingTestsInAllLanguages() {
@@ -27,11 +27,11 @@ final class HealthWordingAndConfigTests: XCTestCase {
         }
     }
 
-    func testNoLocationWordsAnywhere() {
+    func testNoPlaceWordsAnywhere() {
         for key in S.allCases {
             for language in AppLanguage.allCases {
                 let text = key.text(language).lowercased()
-                for word in locationWords {
+                for word in placeWords {
                     XCTAssertFalse(text.contains(word), "\(key).\(language) contains \"\(word)\"")
                 }
             }
