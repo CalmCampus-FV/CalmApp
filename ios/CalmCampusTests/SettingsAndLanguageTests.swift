@@ -46,6 +46,17 @@ final class SettingsAndLanguageTests: XCTestCase {
         XCTAssertTrue(settings.welcomeSeen)
     }
 
+    func testHealthIsNotConnectedByDefaultPersistsAndIsClearedByReset() {
+        let defaults = makeDefaults()
+        let settings = AppSettings(defaults: defaults, deviceLanguage: { .en })
+        XCTAssertFalse(settings.healthConnected)
+        settings.healthConnected = true
+        XCTAssertTrue(AppSettings(defaults: defaults, deviceLanguage: { .en }).healthConnected)
+        settings.reset()
+        XCTAssertFalse(settings.healthConnected)
+        XCTAssertFalse(AppSettings(defaults: defaults, deviceLanguage: { .en }).healthConnected)
+    }
+
     func testReminderIsWeeklyAndLocal() {
         let trigger = ReminderScheduler.trigger()
         XCTAssertTrue(trigger.repeats)

@@ -55,6 +55,8 @@ struct CheckinHomeView: View {
                         .buttonStyle(.borderedProminent)
                         .controlSize(.large)
                 }
+                HealthCardView()
+                    .padding(.top, 8)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding()

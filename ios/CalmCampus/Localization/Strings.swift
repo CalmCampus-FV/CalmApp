@@ -5,7 +5,7 @@ import Foundation
 /// Wording rules live in CLAUDE.md: no em or en dashes, wellness wording, no detection claims.
 enum S: String, CaseIterable {
     case disclaimer, staysOnPhone
-    case welcomeTitle, welcomeLead, welcomePoint1, welcomePoint2, welcomePoint3, welcomeStart
+    case welcomeTitle, welcomeLead, welcomePoint1, welcomePoint2, welcomePoint3, welcomePoint4, welcomeStart
     case tabCheckin, tabWeeks, tabSupport, tabAbout
     case homeTitle, homeLead, homeStart, homeDoneTitle, homeDoneBody, homeRedo, homeViewResult
     case progress, yes, no, back, skip, checkinHeading
@@ -27,6 +27,10 @@ enum S: String, CaseIterable {
     case privacyHeading, privacyBody
     case deleteHeading, deleteBody, deleteButton, deleteConfirm, deleteYes, deleteCancel, deleteDone
     case version
+    case healthHeading, healthIntro, healthConnect, healthHide, healthAccessNote, healthWeekTitle
+    case healthSleepLine, healthStepsLine, healthHoursMinutes, healthUsualLine
+    case healthLower, healthAbout, healthHigher, healthNotEnough, healthShownHere
+    case healthLoading, healthNoData, healthUnavailable
 
     func text(_ language: AppLanguage) -> String { Self.table[self]!.resolve(language) }
 
@@ -58,6 +62,9 @@ enum S: String, CaseIterable {
         .welcomePoint3: t("You can delete everything at any time in About.",
                           "Je kunt alles op elk moment wissen onder Over.",
                           "Tu peux tout supprimer à tout moment dans À propos."),
+        .welcomePoint4: t("Optional: you can connect Apple Health later to see your sleep and steps next to your usual week. It is only asked for if you choose.",
+                          "Optioneel: je kunt later de Gezondheid-app koppelen om je slaap en stappen naast je gewoonlijke week te zien. Dat wordt alleen gevraagd als jij dat kiest.",
+                          "Facultatif : tu peux connecter l'app Santé plus tard pour voir ton sommeil et tes pas à côté de ta semaine habituelle. Ce n'est demandé que si tu le choisis."),
         .welcomeStart: t("Get started", "Aan de slag", "Commencer"),
 
         .tabCheckin: t("Check-in", "Check-in", "Bilan"),
@@ -200,13 +207,13 @@ enum S: String, CaseIterable {
                              "Wat goed werkte:\n\n\nWat onduidelijk was:\n\n\nIets anders:\n",
                              "Ce qui a bien fonctionné :\n\n\nCe qui n'était pas clair :\n\n\nAutre chose :\n"),
         .privacyHeading: t("Your data", "Je gegevens", "Tes données"),
-        .privacyBody: t("Your answers are saved on this phone only. There are no accounts, no analytics and no tracking, and the app makes no network calls. It only opens a support link or an email draft when you tap one.",
-                        "Je antwoorden worden alleen op deze telefoon bewaard. Er zijn geen accounts, geen analyses en geen tracking, en de app maakt geen netwerkverbindingen. Ze opent alleen een ondersteuningslink of een e-mailconcept als jij daarop tikt.",
-                        "Tes réponses sont enregistrées uniquement sur ce téléphone. Il n'y a ni compte, ni statistiques, ni suivi, et l'application n'établit aucune connexion réseau. Elle n'ouvre un lien de soutien ou un brouillon d'e-mail que si tu touches l'un d'eux."),
+        .privacyBody: t("Your answers are saved on this phone only. If you connect Apple Health, CalmCampus reads your sleep and steps from it, only on this phone, and never writes to it. There are no accounts, no analytics and no tracking, and the app makes no network calls. It only opens a support link or an email draft when you tap one. Screen time is planned.",
+                        "Je antwoorden worden alleen op deze telefoon bewaard. Als je de Gezondheid-app koppelt, leest CalmCampus daar je slaap en stappen uit, alleen op deze telefoon, en schrijft er nooit iets in. Er zijn geen accounts, geen analyses en geen tracking, en de app maakt geen netwerkverbindingen. Ze opent alleen een ondersteuningslink of een e-mailconcept als jij daarop tikt. Schermtijd is gepland.",
+                        "Tes réponses sont enregistrées uniquement sur ce téléphone. Si tu connectes l'app Santé, CalmCampus y lit ton sommeil et tes pas, uniquement sur ce téléphone, et n'y écrit jamais rien. Il n'y a ni compte, ni statistiques, ni suivi, et l'application n'établit aucune connexion réseau. Elle n'ouvre un lien de soutien ou un brouillon d'e-mail que si tu touches l'un d'eux. Le temps d'écran est prévu."),
         .deleteHeading: t("Delete my data", "Wis mijn gegevens", "Supprimer mes données"),
-        .deleteBody: t("Removes every answer and setting stored on this phone. It cannot be undone.",
-                       "Verwijdert elk antwoord en elke instelling die op deze telefoon staat. Dit kan niet ongedaan gemaakt worden.",
-                       "Efface toutes les réponses et tous les réglages stockés sur ce téléphone. Cette action est définitive."),
+        .deleteBody: t("Removes every answer and setting stored on this phone. It cannot be undone. Access to Apple Health is managed by iOS, in the Health app or in Settings.",
+                       "Verwijdert elk antwoord en elke instelling die op deze telefoon staat. Dit kan niet ongedaan gemaakt worden. Toegang tot de Gezondheid-app wordt door iOS beheerd, in de Gezondheid-app of in Instellingen.",
+                       "Efface toutes les réponses et tous les réglages stockés sur ce téléphone. Cette action est définitive. L'accès à l'app Santé est géré par iOS, dans l'app Santé ou dans Réglages."),
         .deleteButton: t("Delete my data", "Wis mijn gegevens", "Supprimer mes données"),
         .deleteConfirm: t("Delete everything on this phone?", "Alles op deze telefoon wissen?", "Tout supprimer sur ce téléphone ?"),
         .deleteYes: t("Yes, delete", "Ja, wissen", "Oui, supprimer"),
@@ -215,6 +222,38 @@ enum S: String, CaseIterable {
                        "Klaar. Alles wat op deze telefoon stond, is gewist.",
                        "C'est fait. Tout ce qui était stocké sur ce téléphone a été supprimé."),
         .version: t("Version %@", "Versie %@", "Version %@"),
+
+        // Apple Health (optional). Numbers only, next to the person's own usual. No judgement words.
+        .healthHeading: t("Apple Health (optional)", "Gezondheid-app (optioneel)", "App Santé (facultatif)"),
+        .healthIntro: t("If you choose, CalmCampus reads your sleep and steps from Apple Health and shows them next to your own usual week. This stays on this iPhone and nothing is sent anywhere. CalmCampus never writes to Health. Screen time is planned.",
+                        "Als jij dat kiest, leest CalmCampus je slaap en stappen uit de Gezondheid-app en toont ze naast je eigen gewoonlijke week. Dat blijft op deze iPhone en er wordt niets verstuurd. CalmCampus schrijft nooit iets in Gezondheid. Schermtijd is gepland.",
+                        "Si tu le choisis, CalmCampus lit ton sommeil et tes pas dans l'app Santé et les montre à côté de ta semaine habituelle. Cela reste sur cet iPhone et rien n'est envoyé nulle part. CalmCampus n'écrit jamais dans Santé. Le temps d'écran est prévu."),
+        .healthConnect: t("Connect Apple Health (optional)", "Koppel de Gezondheid-app (optioneel)", "Connecter l'app Santé (facultatif)"),
+        .healthHide: t("Hide Apple Health from this screen", "Verberg de Gezondheid-app op dit scherm", "Masquer l'app Santé sur cet écran"),
+        .healthAccessNote: t("You can change or switch off access at any time in the Health app or in Settings, Privacy and Security, Health.",
+                             "Je kunt de toegang altijd wijzigen of uitzetten in de Gezondheid-app of in Instellingen, Privacy en beveiliging, Gezondheid.",
+                             "Tu peux modifier ou couper l'accès à tout moment dans l'app Santé ou dans Réglages, Confidentialité et sécurité, Santé."),
+        .healthWeekTitle: t("Your past 7 days", "Je voorbije 7 dagen", "Tes 7 derniers jours"),
+        .healthSleepLine: t("Sleep: about %@ a night", "Slaap: ongeveer %@ per nacht", "Sommeil : environ %@ par nuit"),
+        .healthStepsLine: t("Steps: about %@ a day", "Stappen: ongeveer %@ per dag", "Pas : environ %@ par jour"),
+        .healthHoursMinutes: t("%d h %02d min", "%d u %02d min", "%d h %02d min"),
+        .healthUsualLine: t("Your usual: about %@", "Gewoonlijk: ongeveer %@", "D'habitude : environ %@"),
+        .healthLower: t("Lower than your usual", "Lager dan gewoonlijk", "Plus bas que d'habitude"),
+        .healthAbout: t("About your usual", "Ongeveer zoals gewoonlijk", "À peu près comme d'habitude"),
+        .healthHigher: t("Higher than your usual", "Hoger dan gewoonlijk", "Plus haut que d'habitude"),
+        .healthNotEnough: t("Not enough days yet to compare with your usual.",
+                            "Nog niet genoeg dagen om te vergelijken met wat gewoonlijk is voor jou.",
+                            "Pas encore assez de jours pour comparer avec ton habitude."),
+        .healthShownHere: t("Shown only here, on this phone. It does not change your check-in result.",
+                            "Alleen hier getoond, op deze telefoon. Het verandert niets aan het resultaat van je check-in.",
+                            "Affiché uniquement ici, sur ce téléphone. Cela ne change pas le résultat de ton bilan."),
+        .healthLoading: t("Reading from Apple Health", "Gegevens lezen uit de Gezondheid-app", "Lecture depuis l'app Santé"),
+        .healthNoData: t("No sleep or step data to show. This can mean Apple Health has none for the past days, or that access is switched off. The rest of the app works the same.",
+                         "Geen slaap- of stappengegevens om te tonen. Misschien heeft de Gezondheid-app er geen voor de voorbije dagen, of staat de toegang uit. De rest van de app werkt gewoon.",
+                         "Aucune donnée de sommeil ou de pas à afficher. Cela peut vouloir dire que l'app Santé n'en a pas pour les derniers jours, ou que l'accès est coupé. Le reste de l'application fonctionne de la même façon."),
+        .healthUnavailable: t("Apple Health is not available on this device. The rest of the app works the same.",
+                              "De Gezondheid-app is niet beschikbaar op dit toestel. De rest van de app werkt gewoon.",
+                              "L'app Santé n'est pas disponible sur cet appareil. Le reste de l'application fonctionne de la même façon."),
     ]
 }
 
