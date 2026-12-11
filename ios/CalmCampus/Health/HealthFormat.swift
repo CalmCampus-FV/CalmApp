@@ -27,4 +27,77 @@ enum HealthFormat {
         case .higher: .healthHigher
         }
     }
+
+    static func relation(_ relation: WeekPicture.Relation, for metric: HealthMetric) -> S {
+        guard metric == .stateOfMind else { return self.relation(relation) }
+        switch relation {
+        case .lower: return .healthMoodLower
+        case .about: return .healthAbout
+        case .higher: return .healthMoodHigher
+        }
+    }
+
+    /// The sentence a value sits in, for example "Steps: about %@ a day".
+    static func line(_ metric: HealthMetric) -> S {
+        switch metric {
+        case .sleep: .healthSleepLine
+        case .steps: .healthStepsLine
+        case .distance: .healthDistanceLine
+        case .exercise: .healthExerciseLine
+        case .activeEnergy: .healthEnergyLine
+        case .daylight: .healthDaylightLine
+        case .mindful: .healthMindfulLine
+        case .heartRate: .healthHeartRateLine
+        case .restingHeartRate: .healthRestingLine
+        case .heartRateVariability: .healthVariabilityLine
+        case .respiratoryRate: .healthRespiratoryLine
+        case .stateOfMind: .healthMoodLine
+        }
+    }
+
+    static func usualLine(_ metric: HealthMetric) -> S {
+        metric == .stateOfMind ? .healthMoodUsualLine : .healthUsualLine
+    }
+
+    /// One value, rounded and with its unit, in the person's language.
+    static func value(_ metric: HealthMetric, _ value: Double, language: AppLanguage) -> String {
+        func unit(_ key: S, _ number: String) -> String {
+            String(format: key.text(language), locale: language.locale, number)
+        }
+        switch metric {
+        case .sleep: return sleep(hours: value, language: language)
+        case .steps: return steps(value, language: language)
+        case .distance: return unit(.healthKilometres, number(value, fractionDigits: 1, language: language))
+        case .exercise, .daylight, .mindful:
+            return unit(.healthMinutes, number(value.rounded(), fractionDigits: 0, language: language))
+        case .activeEnergy:
+            return unit(.healthKilocalories, number((value / 10).rounded() * 10, fractionDigits: 0, language: language))
+        case .heartRate, .restingHeartRate:
+            return unit(.healthBeatsPerMinute, number(value.rounded(), fractionDigits: 0, language: language))
+        case .heartRateVariability:
+            return unit(.healthMilliseconds, number(value.rounded(), fractionDigits: 0, language: language))
+        case .respiratoryRate:
+            return unit(.healthBreathsPerMinute, number(value.rounded(), fractionDigits: 0, language: language))
+        case .stateOfMind:
+            return mood(valence: value).text(language)
+        }
+    }
+
+    /// Apple's seven valence classes, from very unpleasant to very pleasant: -1 to 1 cut into
+    /// seven equal parts.
+    static func mood(valence: Double) -> S {
+        let labels: [S] = [.healthMood1, .healthMood2, .healthMood3, .healthMood4, .healthMood5, .healthMood6, .healthMood7]
+        let index = Int(((min(max(valence, -1), 1) + 1) / 2 * 7).rounded(.down))
+        return labels[min(index, labels.count - 1)]
+    }
+
+    static func number(_ value: Double, fractionDigits: Int, language: AppLanguage) -> String {
+        let formatter = NumberFormatter()
+        formatter.locale = language.locale
+        formatter.numberStyle = .decimal
+        formatter.usesGroupingSeparator = true
+        formatter.minimumFractionDigits = fractionDigits
+        formatter.maximumFractionDigits = fractionDigits
+        return formatter.string(from: NSNumber(value: value)) ?? String(value)
+    }
 }

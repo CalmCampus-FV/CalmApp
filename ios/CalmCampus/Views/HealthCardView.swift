@@ -45,15 +45,8 @@ struct HealthStatusView: View {
             Text(settings.text(.healthNoData))
         case .ready(let picture):
             Text(settings.text(.healthWeekTitle)).font(.subheadline.weight(.semibold))
-            if let sleep = picture.sleep {
-                HealthMetricRow(metric: sleep, lineKey: .healthSleepLine) {
-                    HealthFormat.sleep(hours: $0, language: settings.language)
-                }
-            }
-            if let steps = picture.steps {
-                HealthMetricRow(metric: steps, lineKey: .healthStepsLine) {
-                    HealthFormat.steps($0, language: settings.language)
-                }
+            ForEach(picture.shown, id: \.metric) { item in
+                HealthMetricRow(metric: item.value, kind: item.metric)
             }
             Text(settings.text(.healthShownHere)).font(.footnote).foregroundStyle(.secondary)
         }
@@ -63,16 +56,19 @@ struct HealthStatusView: View {
 /// One metric: this week's value, the usual, and a neutral comparison. Read as one sentence.
 private struct HealthMetricRow: View {
     let metric: WeekPicture.Metric
-    let lineKey: S
-    let format: (Double) -> String
+    let kind: HealthMetric
     @Environment(AppSettings.self) private var settings
+
+    private func format(_ value: Double) -> String {
+        HealthFormat.value(kind, value, language: settings.language)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(settings.text(lineKey, format(metric.thisWeek)))
+            Text(settings.text(HealthFormat.line(kind), format(metric.thisWeek)))
             if let usual = metric.usual, let relation = metric.relation {
-                Text(settings.text(HealthFormat.relation(relation)))
-                Text(settings.text(.healthUsualLine, format(usual)))
+                Text(settings.text(HealthFormat.relation(relation, for: kind)))
+                Text(settings.text(HealthFormat.usualLine(kind), format(usual)))
                     .font(.subheadline).foregroundStyle(.secondary)
             } else {
                 Text(settings.text(.healthNotEnough))
