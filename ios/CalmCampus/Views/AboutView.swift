@@ -2,7 +2,7 @@ import SwiftData
 import SwiftUI
 
 struct AboutView: View {
-    static let contactEmail = "contact@calm.braunf.com"
+    static let contactEmail = "contact@calmcampus.app"
 
     @Environment(AppSettings.self) private var settings
     @Environment(HealthModel.self) private var health
