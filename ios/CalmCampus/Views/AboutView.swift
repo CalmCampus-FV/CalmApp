@@ -16,61 +16,89 @@ struct AboutView: View {
         NavigationStack {
             Form {
                 Section {
-                    Text(settings.text(.aboutIntro))
-                    Text(settings.text(.aboutCredit)).font(.footnote)
+                    VStack(alignment: .leading, spacing: 14) {
+                        Image("Wordmark").resizable().scaledToFit().frame(maxWidth: 200)
+                            .accessibilityLabel("CalmCampus")
+                        Text(settings.text(.aboutIntro)).fixedSize(horizontal: false, vertical: true)
+                        Text(settings.text(.aboutCredit)).font(.footnote).foregroundStyle(Color.ccMuted)
+                    }
+                    .padding(.vertical, 8)
                 }
+                .listRowBackground(Color.ccCard)
 
                 Section(settings.text(.languageHeading)) {
-                    LanguagePicker().pickerStyle(.inline)
+                    LanguagePicker().pickerStyle(.inline).labelsHidden()
                 }
+                .listRowBackground(Color.ccCard)
 
                 Section {
-                    Toggle(settings.text(.reminderToggle), isOn: reminderBinding)
-                    Text(settings.text(.reminderBody)).font(.footnote).foregroundStyle(.secondary)
+                    Toggle(isOn: reminderBinding) {
+                        Label(settings.text(.reminderToggle), systemImage: "bell")
+                    }
+                    Text(settings.text(.reminderBody)).font(.footnote).foregroundStyle(Color.ccMuted)
                     if reminderDenied {
                         Text(settings.text(.reminderDenied)).font(.footnote)
                     }
                 } header: { Text(settings.text(.reminderHeading)) }
+                .listRowBackground(Color.ccCard)
 
                 Section {
-                    Text(settings.text(.healthIntro))
-                    Text(settings.text(.healthScreenTime))
+                    Text(settings.text(.healthIntro)).fixedSize(horizontal: false, vertical: true)
+                    Text(settings.text(.healthScreenTime)).foregroundStyle(Color.ccMuted)
                     HealthStatusView(intro: nil)
                     if settings.healthConnected {
                         Button(settings.text(.healthHide)) { settings.healthConnected = false }
-                        Text(settings.text(.healthAccessNote)).font(.footnote).foregroundStyle(.secondary)
+                        Text(settings.text(.healthAccessNote)).font(.footnote).foregroundStyle(Color.ccMuted)
                     }
                 } header: { Text(settings.text(.healthHeading)) }
+                .listRowBackground(Color.ccCard)
                 .task(id: settings.healthConnected) {
                     await health.refresh(connected: settings.healthConnected)
                 }
+                .listRowBackground(Color.ccCard)
 
                 Section {
-                    Text(settings.text(.privacyBody))
+                    Label {
+                        Text(settings.text(.privacyBody)).fixedSize(horizontal: false, vertical: true)
+                    } icon: {
+                        Image(systemName: "lock").foregroundStyle(Color.ccSage)
+                    }
                 } header: { Text(settings.text(.privacyHeading)) }
+                .listRowBackground(Color.ccCard)
 
                 Section {
-                    Text(settings.text(.feedbackBody)).font(.footnote)
-                    Button(settings.text(.feedbackButton), action: sendFeedback)
+                    Text(settings.text(.feedbackBody)).font(.footnote).foregroundStyle(Color.ccMuted)
+                    Button(action: sendFeedback) {
+                        Label(settings.text(.feedbackButton), systemImage: "envelope")
+                    }
                 } header: { Text(settings.text(.feedbackHeading)) }
+                .listRowBackground(Color.ccCard)
 
                 Section {
-                    Text(settings.text(.deleteBody)).font(.footnote)
-                    Button(settings.text(.deleteButton), role: .destructive) { confirmDelete = true }
+                    Text(settings.text(.deleteBody)).font(.footnote).foregroundStyle(Color.ccMuted)
+                    Button(role: .destructive) { confirmDelete = true } label: {
+                        Label(settings.text(.deleteButton), systemImage: "trash")
+                    }
                     if deleted { Text(settings.text(.deleteDone)).font(.footnote) }
                 } header: { Text(settings.text(.deleteHeading)) }
+                .listRowBackground(Color.ccCard)
 
                 Section {
-                    Text(settings.text(.version, appVersion)).font(.footnote).foregroundStyle(.secondary)
+                    HStack(spacing: 10) {
+                        BrandMark(size: 22)
+                        Text(settings.text(.version, appVersion)).font(.footnote).foregroundStyle(Color.ccMuted)
+                    }
                 }
+                .listRowBackground(Color.ccCard)
             }
+            .ccForm()
+            .disclaimerFooter()
             .navigationTitle(settings.text(.aboutTitle))
             .confirmationDialog(settings.text(.deleteConfirm), isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button(settings.text(.deleteYes), role: .destructive, action: deleteEverything)
                 Button(settings.text(.deleteCancel), role: .cancel) {}
             }
         }
-        .disclaimerFooter()
     }
 
     private var appVersion: String {

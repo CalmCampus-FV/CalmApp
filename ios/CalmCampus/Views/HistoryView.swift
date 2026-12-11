@@ -10,31 +10,61 @@ struct HistoryView: View {
     var body: some View {
         let weeks = WeeklyScoring.summaries(from: rows.map(\.stored))
         NavigationStack {
-            Group {
+            Screen(spacing: 12) {
                 if weeks.isEmpty {
-                    Text(settings.text(.historyEmpty)).padding()
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    VStack(spacing: 16) {
+                        BrandMark(size: 64).opacity(0.8)
+                        Text(settings.text(.historyEmpty))
+                            .multilineTextAlignment(.center)
+                            .foregroundStyle(Color.ccMuted)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 60)
                 } else {
-                    List(weeks) { week in
+                    ForEach(weeks) { week in
                         NavigationLink {
                             ResultView(summary: week, openSupport: openSupport)
                         } label: {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(settings.text(.historyWeekOf,
-                                                   week.weekStart.formatted(.dateTime.day().month(.abbreviated).locale(settings.language.locale))))
-                                    .font(.headline)
-                                if week.skippedEverything {
-                                    Text(settings.text(.historySkipped)).foregroundStyle(.secondary)
-                                } else {
-                                    LevelPill(level: week.level)
-                                }
-                            }
+                            WeekRow(week: week)
                         }
+                        .buttonStyle(.plain)
                     }
                 }
             }
+            .disclaimerFooter()
             .navigationTitle(settings.text(.historyTitle))
         }
-        .disclaimerFooter()
+    }
+}
+
+private struct WeekRow: View {
+    let week: WeekSummary
+    @Environment(AppSettings.self) private var settings
+
+    var body: some View {
+        HStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(settings.text(.historyWeekOf,
+                                   week.weekStart.formatted(.dateTime.day().month(.wide).locale(settings.language.locale))))
+                    .font(.ccTitle3)
+                if week.skippedEverything {
+                    Text(settings.text(.historySkipped)).font(.subheadline).foregroundStyle(Color.ccMuted)
+                } else {
+                    LevelPill(level: week.level)
+                }
+            }
+            Spacer()
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Color.ccMuted)
+                .accessibilityHidden(true)
+        }
+        .padding(Theme.padding)
+        .background(RoundedRectangle(cornerRadius: Theme.corner, style: .continuous).fill(Color.ccCard))
+        .overlay(RoundedRectangle(cornerRadius: Theme.corner, style: .continuous).strokeBorder(Color.ccLine))
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(settings.text(.historyOpen))
     }
 }

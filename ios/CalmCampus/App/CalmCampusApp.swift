@@ -7,6 +7,8 @@ struct CalmCampusApp: App {
     @State private var settings = AppSettings()
     @State private var health = HealthModel(provider: CalmCampusApp.healthProvider())
 
+    init() { Theme.applyBarAppearance() }
+
     var body: some Scene {
         WindowGroup {
             RootView()
@@ -27,6 +29,9 @@ struct CalmCampusApp: App {
         if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil {
             return NoHealthSignals()
         }
+        #if DEBUG
+        if DebugScreens.exampleHealth { return ExampleHealthSignals() }
+        #endif
         return HealthKitSignals()
     }
 }

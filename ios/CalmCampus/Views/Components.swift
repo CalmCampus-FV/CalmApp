@@ -5,17 +5,32 @@ struct DisclaimerFooter: View {
     @Environment(AppSettings.self) private var settings
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 3) {
             Text(settings.text(.disclaimer))
-            Text(settings.text(.staysOnPhone)).fontWeight(.semibold)
+            Label(settings.text(.staysOnPhone), systemImage: "lock.fill")
+                .labelStyle(FooterLabelStyle())
+                .fontWeight(.semibold)
+                .foregroundStyle(Color.ccInk)
         }
-        .font(.caption)
-        .foregroundStyle(.secondary)
+        .font(.caption2)
+        .foregroundStyle(Color.ccMuted)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal)
-        .padding(.vertical, 8)
-        .background(.bar)
+        .padding(.horizontal, Theme.padding)
+        .padding(.vertical, 10)
+        .background(Color.ccPaper)
+        .overlay(alignment: .top) { Rectangle().fill(Color.ccLine).frame(height: 1) }
+        // It is on every screen: keep it readable at large sizes without taking the screen over.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .accessibilityElement(children: .combine)
+    }
+}
+
+private struct FooterLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 4) {
+            configuration.icon.imageScale(.small)
+            configuration.title
+        }
     }
 }
 
@@ -25,15 +40,31 @@ extension View {
     }
 }
 
+extension ResultLevel {
+    /// Sage for the lighter levels, terracotta where the result points to support. Neither is
+    /// an alarm colour.
+    var tint: Color { self == .steady || self == .notice ? .ccSage : .ccTerracotta }
+    var wash: Color { self == .steady || self == .notice ? .ccSageWash : .ccTerracottaWash }
+    var symbol: String {
+        switch self {
+        case .steady: "leaf"
+        case .notice: "eye"
+        case .support: "hand.raised"
+        case .care: "heart"
+        }
+    }
+}
+
 struct LevelPill: View {
     let level: ResultLevel
     @Environment(AppSettings.self) private var settings
 
     var body: some View {
-        Text(settings.text(level.pill))
+        Label(settings.text(level.pill), systemImage: level.symbol)
             .font(.subheadline.weight(.semibold))
-            .padding(.horizontal, 12).padding(.vertical, 4)
-            .background(Capsule().fill(Color.accentColor.opacity(0.15)))
+            .foregroundStyle(level.tint)
+            .padding(.horizontal, 12).padding(.vertical, 6)
+            .background(Capsule().fill(level.wash))
     }
 }
 

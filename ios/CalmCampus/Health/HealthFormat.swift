@@ -101,3 +101,51 @@ enum HealthFormat {
         return formatter.string(from: NSNumber(value: value)) ?? String(value)
     }
 }
+
+extension HealthMetric {
+    /// The short name shown on a Health row.
+    var name: S {
+        switch self {
+        case .sleep: .healthNameSleep
+        case .steps: .healthNameSteps
+        case .distance: .healthNameDistance
+        case .exercise: .healthNameExercise
+        case .activeEnergy: .healthNameEnergy
+        case .daylight: .healthNameDaylight
+        case .mindful: .healthNameMindful
+        case .heartRate: .healthNameHeartRate
+        case .restingHeartRate: .healthNameResting
+        case .heartRateVariability: .healthNameVariability
+        case .respiratoryRate: .healthNameRespiratory
+        case .stateOfMind: .healthNameMood
+        }
+    }
+
+    /// What the number is per, shown under the value.
+    var period: S {
+        switch self {
+        case .sleep: .healthPerNight
+        case .mindful: .healthPerSession
+        case .steps, .distance, .exercise, .activeEnergy, .daylight: .healthPerDay
+        case .heartRate, .restingHeartRate, .heartRateVariability, .respiratoryRate, .stateOfMind: .healthOnAverage
+        }
+    }
+
+    /// An SF Symbol close to the one Apple Health uses.
+    var symbol: String {
+        switch self {
+        case .sleep: "bed.double.fill"
+        case .steps: "figure.walk"
+        case .distance: "figure.run"
+        case .exercise: "stopwatch.fill"
+        case .activeEnergy: "flame.fill"
+        case .daylight: "sun.max.fill"
+        case .mindful: "brain.head.profile"
+        case .heartRate: "heart.fill"
+        case .restingHeartRate: "heart.circle.fill"
+        case .heartRateVariability: "waveform.path.ecg"
+        case .respiratoryRate: "lungs.fill"
+        case .stateOfMind: "face.smiling"
+        }
+    }
+}
