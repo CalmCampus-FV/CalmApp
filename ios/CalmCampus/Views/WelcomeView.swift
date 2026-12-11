@@ -7,67 +7,105 @@ struct WelcomeView: View {
     @Environment(HealthModel.self) private var health
     @State private var showHealthStep = false
 
+    private let points: [(S, String)] = [
+        (.welcomePoint1, "timer"),
+        (.welcomePoint2, "lock"),
+        (.welcomePoint3, "trash"),
+        (.welcomePoint4, "heart.text.square"),
+    ]
+
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    Text(settings.text(.welcomeLead)).font(.title3)
-                    ForEach([S.welcomePoint1, .welcomePoint2, .welcomePoint3, .welcomePoint4], id: \.self) { point in
-                        Label(settings.text(point), systemImage: "checkmark")
-                    }
-                    LanguagePicker().pickerStyle(.menu)
-                    Button(settings.text(.welcomeStart)) {
-                        // Without Apple Health on this device there is nothing to ask.
-                        if health.state == .unavailable || settings.healthConnected {
-                            settings.welcomeSeen = true
-                        } else {
-                            showHealthStep = true
+            ScreenWithActions(spacing: 24) {
+                Image("Wordmark")
+                    .resizable().scaledToFit()
+                    .frame(maxWidth: 260)
+                    .padding(.top, 24)
+                    .accessibilityLabel("CalmCampus")
+                Text(settings.text(.welcomeLead))
+                    .font(.ccTitle3)
+                    .fixedSize(horizontal: false, vertical: true)
+                Card {
+                    ForEach(points, id: \.0) { point, symbol in
+                        HStack(alignment: .top, spacing: 14) {
+                            Image(systemName: symbol)
+                                .font(.body.weight(.semibold))
+                                .foregroundStyle(Color.ccSage)
+                                .frame(width: 34, height: 34)
+                                .background(Circle().fill(Color.ccSageWash))
+                                .accessibilityHidden(true)
+                            Text(settings.text(point))
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
                 }
-                .padding()
+                HStack {
+                    Label(settings.text(.languageHeading), systemImage: "globe")
+                        .foregroundStyle(Color.ccMuted)
+                    Spacer()
+                    LanguagePicker().pickerStyle(.menu).labelsHidden()
+                }
+            } actions: {
+                Button(settings.text(.welcomeStart)) {
+                    // Without Apple Health on this device there is nothing to ask.
+                    if health.state == .unavailable || settings.healthConnected {
+                        settings.welcomeSeen = true
+                    } else {
+                        showHealthStep = true
+                    }
+                }
+                .buttonStyle(.ccPrimary)
             }
-            .navigationTitle(settings.text(.welcomeTitle))
+            .disclaimerFooter()
+            .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $showHealthStep) { WelcomeHealthStep() }
         }
-        .disclaimerFooter()
     }
 }
 
-private struct WelcomeHealthStep: View {
+struct WelcomeHealthStep: View {
     @Environment(AppSettings.self) private var settings
     @Environment(HealthModel.self) private var health
     @State private var connecting = false
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                Image(systemName: "heart.text.square")
-                    .font(.largeTitle)
-                    .foregroundStyle(.tint)
+        ScreenWithActions(spacing: 24) {
+            ZStack(alignment: .bottomTrailing) {
+                BrandMark(size: 72)
+                Image(systemName: "heart.fill")
+                    .font(.title2)
+                    .foregroundStyle(Color.ccTerracotta)
+                    .padding(8)
+                    .background(Circle().fill(Color.ccCard))
+                    .offset(x: 14, y: 6)
                     .accessibilityHidden(true)
-                Text(settings.text(.welcomeHealthBody))
-                Text(settings.text(.healthAccessNote)).font(.footnote).foregroundStyle(.secondary)
-                Button(settings.text(.healthConnect)) {
-                    connecting = true
-                    settings.healthConnected = true
-                    Task {
-                        await health.connect()
-                        settings.welcomeSeen = true
-                    }
-                }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                .disabled(connecting)
-                Button(settings.text(.welcomeHealthNotNow)) { settings.welcomeSeen = true }
-                    .buttonStyle(.bordered)
-                    .controlSize(.large)
-                    .disabled(connecting)
             }
-            .padding()
+            .padding(.top, 24)
+            Text(settings.text(.welcomeHealthTitle)).font(.ccDisplay)
+            Text(settings.text(.welcomeHealthBody))
+                .fixedSize(horizontal: false, vertical: true)
+            Label(settings.text(.healthAccessNote), systemImage: "hand.raised")
+                .font(.footnote)
+                .foregroundStyle(Color.ccMuted)
+                .fixedSize(horizontal: false, vertical: true)
+        } actions: {
+            Button {
+                connecting = true
+                settings.healthConnected = true
+                Task {
+                    await health.connect()
+                    settings.welcomeSeen = true
+                }
+            } label: {
+                if connecting { ProgressView().tint(Color.ccOnSage) } else { Text(settings.text(.healthConnect)) }
+            }
+            .buttonStyle(.ccPrimary)
+            .disabled(connecting)
+            Button(settings.text(.welcomeHealthNotNow)) { settings.welcomeSeen = true }
+                .buttonStyle(.ccQuiet)
+                .disabled(connecting)
         }
-        .navigationTitle(settings.text(.welcomeHealthTitle))
+        .disclaimerFooter()
+        .navigationBarTitleDisplayMode(.inline)
     }
 }

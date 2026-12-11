@@ -8,37 +8,54 @@ struct ResultView: View {
     @Environment(AppSettings.self) private var settings
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                Text(settings.text(.resultKicker)).font(.subheadline).foregroundStyle(.secondary)
-                if summary.skippedEverything {
-                    Text(settings.text(.resultAllSkipped))
-                } else {
+        Screen(spacing: 20) {
+            Spacer(minLength: 0).frame(height: 4)
+            if summary.skippedEverything {
+                Card {
+                    Text(settings.text(.resultAllSkipped)).fixedSize(horizontal: false, vertical: true)
+                }
+            } else {
+                Card(fill: summary.level.wash) {
                     LevelPill(level: summary.level)
-                    Text(settings.text(summary.level.title)).font(.title.weight(.semibold))
-                    Text(settings.text(summary.level.body))
+                    Text(settings.text(summary.level.title))
+                        .font(.ccTitle)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(settings.text(summary.level.body)).fixedSize(horizontal: false, vertical: true)
+                }
 
-                    Text(settings.text(.resultNoticedHeading)).font(.headline)
-                    if summary.yesQuestionIDs.isEmpty {
-                        Text(settings.text(.resultNoneNoticed))
-                    } else {
-                        ForEach(summary.yesQuestionIDs, id: \.self) { id in
-                            Label(settings.text(WeeklyQuestions.noticed(id)), systemImage: "circle.fill")
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(settings.text(.resultNoticedHeading)).font(.ccTitle3).accessibilityAddTraits(.isHeader)
+                    Card {
+                        if summary.yesQuestionIDs.isEmpty {
+                            Text(settings.text(.resultNoneNoticed)).foregroundStyle(Color.ccMuted)
+                        } else {
+                            ForEach(summary.yesQuestionIDs, id: \.self) { id in
+                                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                                    Circle().fill(Color.ccSage).frame(width: 8, height: 8).accessibilityHidden(true)
+                                    Text(settings.text(WeeklyQuestions.noticed(id)))
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                            }
                         }
                     }
                 }
-
-                Text(settings.text(.resultNextHeading)).font(.headline)
-                if summary.level == .steady {
-                    Text(settings.text(.steadyNext))
-                }
-                Button(settings.text(.seeSupport), action: openSupport)
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
-                Text(settings.text(.saved)).font(.footnote).foregroundStyle(.secondary)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding()
+
+            VStack(alignment: .leading, spacing: 12) {
+                Text(settings.text(.resultNextHeading)).font(.ccTitle3).accessibilityAddTraits(.isHeader)
+                if summary.level == .steady {
+                    Text(settings.text(.steadyNext)).fixedSize(horizontal: false, vertical: true)
+                }
+                Button(action: openSupport) {
+                    Label(settings.text(.seeSupport), systemImage: "heart.text.square")
+                }
+                .buttonStyle(.ccPrimary)
+            }
+
+            Label(settings.text(.saved), systemImage: "iphone")
+                .font(.footnote)
+                .foregroundStyle(Color.ccMuted)
         }
         .disclaimerFooter()
         .navigationTitle(settings.text(.resultKicker))

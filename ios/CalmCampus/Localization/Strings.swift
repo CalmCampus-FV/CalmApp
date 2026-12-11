@@ -37,6 +37,9 @@ enum S: String, CaseIterable {
     case healthKilometres, healthMinutes, healthKilocalories, healthBeatsPerMinute, healthMilliseconds, healthBreathsPerMinute
     case healthMoodUsualLine, healthMoodLower, healthMoodHigher
     case healthMood1, healthMood2, healthMood3, healthMood4, healthMood5, healthMood6, healthMood7
+    case healthNameSleep, healthNameSteps, healthNameDistance, healthNameExercise, healthNameEnergy, healthNameDaylight
+    case healthNameMindful, healthNameHeartRate, healthNameResting, healthNameVariability, healthNameRespiratory, healthNameMood
+    case healthPerNight, healthPerDay, healthPerSession, healthOnAverage
 
     func text(_ language: AppLanguage) -> String { Self.table[self]!.resolve(language) }
 
@@ -296,6 +299,22 @@ enum S: String, CaseIterable {
         .healthMood5: t("slightly pleasant", "enigszins aangenaam", "légèrement agréable"),
         .healthMood6: t("pleasant", "aangenaam", "agréable"),
         .healthMood7: t("very pleasant", "zeer aangenaam", "très agréable"),
+        .healthNameSleep: t("Sleep", "Slaap", "Sommeil"),
+        .healthNameSteps: t("Steps", "Stappen", "Pas"),
+        .healthNameDistance: t("Walking and running", "Wandelen en hardlopen", "Marche et course"),
+        .healthNameExercise: t("Exercise", "Training", "Exercice"),
+        .healthNameEnergy: t("Active energy", "Actieve energie", "Énergie active"),
+        .healthNameDaylight: t("Time in daylight", "Tijd in daglicht", "Lumière du jour"),
+        .healthNameMindful: t("Mindful minutes", "Mindfulminuten", "Pleine conscience"),
+        .healthNameHeartRate: t("Heart rate", "Hartslag", "Rythme cardiaque"),
+        .healthNameResting: t("Resting heart rate", "Hartslag in rust", "Rythme cardiaque au repos"),
+        .healthNameVariability: t("Heart rate variability", "Hartslagvariabiliteit", "Variabilité du rythme cardiaque"),
+        .healthNameRespiratory: t("Breathing rate", "Ademhaling", "Fréquence respiratoire"),
+        .healthNameMood: t("State of Mind", "Gemoedstoestand", "État d'esprit"),
+        .healthPerNight: t("a night", "per nacht", "par nuit"),
+        .healthPerDay: t("a day", "per dag", "par jour"),
+        .healthPerSession: t("on days with a session", "op dagen met een sessie", "les jours avec une séance"),
+        .healthOnAverage: t("on average", "gemiddeld", "en moyenne"),
     ]
 }
 
