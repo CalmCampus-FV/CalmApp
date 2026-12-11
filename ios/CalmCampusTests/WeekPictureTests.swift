@@ -128,4 +128,63 @@ final class WeekPictureTests: XCTestCase {
         XCTAssertTrue(HealthFormat.steps(7212, language: .fr).hasSuffix("200"))
         XCTAssertFalse(HealthFormat.steps(7212, language: .fr).contains(","))
     }
+
+    // MARK: The wider Apple Health set
+
+    /// 28 days ending yesterday with one value for the week and one for the usual.
+    private func days(_ metric: HealthMetric, week: Double, usual: Double) -> [HealthDay] {
+        (1...28).map { HealthDay(day: day(-$0), values: [metric: $0 <= 7 ? week : usual]) }
+    }
+
+    func testEveryMetricIsComparedOnItsOwn() {
+        for metric in HealthMetric.allCases where metric != .stateOfMind {
+            let picture = make(days(metric, week: 50, usual: 100))
+            XCTAssertEqual(picture.metrics[metric]?.relation, .lower, "\(metric)")
+            XCTAssertEqual(picture.metrics.count, 1, "\(metric) leaked into other metrics")
+        }
+    }
+
+    func testRestingHeartRateOnlyIsReady() {
+        let picture = make(days(.restingHeartRate, week: 60, usual: 60))
+        XCTAssertNil(picture.sleep)
+        XCTAssertEqual(picture.metrics[.restingHeartRate], .init(thisWeek: 60, usual: 60, relation: .about))
+        XCTAssertEqual(picture.shown.map(\.metric), [.restingHeartRate])
+    }
+
+    func testStateOfMindComparesByDifference() {
+        // A ratio would break around zero and for negative valence.
+        XCTAssertEqual(make(days(.stateOfMind, week: -0.1, usual: 0.1)).metrics[.stateOfMind]?.relation, .lower)
+        XCTAssertEqual(make(days(.stateOfMind, week: 0.05, usual: 0)).metrics[.stateOfMind]?.relation, .about)
+        XCTAssertEqual(make(days(.stateOfMind, week: -0.2, usual: -0.6)).metrics[.stateOfMind]?.relation, .higher)
+        XCTAssertEqual(WeekPicture.differenceRelation(0.15, 0), .about)
+    }
+
+    func testShownKeepsDisplayOrder() {
+        let mixed = (1...28).map {
+            HealthDay(day: day(-$0), values: [.stateOfMind: 0.2, .steps: 8000, .heartRate: 70, .sleep: 7])
+        }
+        XCTAssertEqual(make(mixed).shown.map(\.metric), [.sleep, .steps, .heartRate, .stateOfMind])
+    }
+
+    func testMoodClasses() {
+        XCTAssertEqual(HealthFormat.mood(valence: -1), .healthMood1)
+        XCTAssertEqual(HealthFormat.mood(valence: 0), .healthMood4)
+        XCTAssertEqual(HealthFormat.mood(valence: 0.2), .healthMood5)
+        XCTAssertEqual(HealthFormat.mood(valence: 1), .healthMood7)
+        XCTAssertEqual(HealthFormat.mood(valence: 3), .healthMood7)
+    }
+
+    func testFormattingOfTheWiderSet() {
+        XCTAssertEqual(HealthFormat.value(.distance, 5.24, language: .en), "5.2 km")
+        XCTAssertEqual(HealthFormat.value(.distance, 5.24, language: .nl), "5,2 km")
+        XCTAssertEqual(HealthFormat.value(.exercise, 31.6, language: .en), "32 min")
+        XCTAssertEqual(HealthFormat.value(.activeEnergy, 436, language: .en), "440 kcal")
+        XCTAssertEqual(HealthFormat.value(.restingHeartRate, 58.4, language: .en), "58 beats a minute")
+        XCTAssertEqual(HealthFormat.value(.heartRateVariability, 41.7, language: .fr), "42 ms")
+        XCTAssertEqual(HealthFormat.value(.respiratoryRate, 14.2, language: .nl), "14 ademhalingen per minuut")
+        XCTAssertEqual(HealthFormat.value(.stateOfMind, 0.5, language: .en), "pleasant")
+        for metric in HealthMetric.allCases {
+            XCTAssertTrue(S.allCases.contains(HealthFormat.line(metric)))
+        }
+    }
 }

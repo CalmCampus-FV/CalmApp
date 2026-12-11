@@ -8,6 +8,12 @@ final class HealthWordingAndConfigTests: XCTestCase {
         .healthSleepLine, .healthStepsLine, .healthHoursMinutes, .healthUsualLine,
         .healthLower, .healthAbout, .healthHigher, .healthNotEnough, .healthShownHere,
         .healthLoading, .healthNoData, .healthUnavailable, .welcomePoint4,
+        .welcomeHealthTitle, .welcomeHealthBody, .welcomeHealthNotNow,
+        .healthDistanceLine, .healthExerciseLine, .healthEnergyLine, .healthDaylightLine, .healthMindfulLine,
+        .healthHeartRateLine, .healthRestingLine, .healthVariabilityLine, .healthRespiratoryLine, .healthMoodLine,
+        .healthKilometres, .healthMinutes, .healthKilocalories, .healthBeatsPerMinute, .healthMilliseconds, .healthBreathsPerMinute,
+        .healthMoodUsualLine, .healthMoodLower, .healthMoodHigher,
+        .healthMood1, .healthMood2, .healthMood3, .healthMood4, .healthMood5, .healthMood6, .healthMood7,
     ]
     private let claimWords = ["diagnos", "detect", "détect", "predict", "prédi", "voorspel", "prevent", "spot "]
     private let judgementWords = ["good", "bad", "healthy", "unhealthy", "goed", "slecht", "bon ", "mauvais"]

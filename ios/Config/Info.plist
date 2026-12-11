@@ -29,9 +29,9 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSHealthShareUsageDescription</key>
-	<string>CalmCampus reads your sleep and steps from Apple Health, only on this iPhone, to show how your week is going next to your check-in answers. Nothing leaves your phone. You can say no and still use the app.</string>
+	<string>CalmCampus reads your sleep, activity, time in daylight, mindful minutes, heart rate, breathing and State of Mind from Apple Health, only on this iPhone, to show how your week is going next to your check-in answers. Nothing leaves your phone. You can say no and still use the app.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>CalmCampus never writes anything to Apple Health. It only reads your sleep and steps, on this iPhone.</string>
+	<string>CalmCampus never writes anything to Apple Health. It only reads, on this iPhone.</string>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UIRequiresFullScreen</key>

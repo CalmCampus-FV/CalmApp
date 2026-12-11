@@ -51,7 +51,7 @@ final class HealthModel {
         let days = await provider.dailySummaries(days: WeekPicture.daysNeeded)
         guard current == generation else { return }
         let picture = WeekPicture.make(days: days, now: now(), calendar: calendar)
-        state = picture.sleep == nil && picture.steps == nil ? .noData : .ready(picture)
+        state = picture.metrics.isEmpty ? .noData : .ready(picture)
     }
 
     /// Only called from the "Connect Apple Health" button, after the caller has set
