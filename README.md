@@ -37,7 +37,7 @@ xcodebuild test -project ios/CalmCampus.xcodeproj -scheme CalmCampus \
 
 Capabilities and signing settings come from `ios/project.yml`, never from the Xcode UI, because the project is regenerated. The HealthKit entitlement and both Health usage strings (read and write) are declared there too.
 
-The App ID `app.calmcampus.ios` must have HealthKit enabled at developer.apple.com. The privacy policy URL for App Store Connect is https://calmcampus.app/privacy/ (live after the CalmWeb PR).
+The App ID `app.calmcampus.ios` must have HealthKit enabled at developer.apple.com. The privacy policy URL for App Store Connect is https://docs.calmcampus.app/privacy/ (CalmDocs).
 
 ## Design principles
 
