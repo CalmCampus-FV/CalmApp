@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 /// The optional Apple Health card on the check-in home. It lives inside a screen that already
@@ -32,6 +33,8 @@ struct HealthStatusView: View {
     var compact = false
     @Environment(AppSettings.self) private var settings
     @Environment(HealthModel.self) private var health
+    /// The person's marks of what shaped their weeks, shown next to the numbers they may explain.
+    @Query private var tagRows: [WeeklyTag]
 
     var body: some View {
         switch health.state {
@@ -60,6 +63,20 @@ struct HealthStatusView: View {
                     Text(range).font(.footnote).foregroundStyle(Color.ccMuted)
                 }
             }
+            if let line = dayLength() {
+                Label(line, systemImage: "sun.horizon")
+                    .font(.footnote)
+                    .foregroundStyle(Color.ccInk)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let start = picture.windowStart, case let marked = WeeklyTag.tags(tagRows, overlapping: start),
+               !marked.isEmpty {
+                Label(settings.text(.tagsMarked, WeekTag.list(marked, language: settings.language)),
+                      systemImage: "tag")
+                    .font(.footnote)
+                    .foregroundStyle(Color.ccInk)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             VStack(spacing: 0) {
                 ForEach(Array(picture.shown.enumerated()), id: \.element.metric) { index, item in
                     if index > 0 { Divider().overlay(Color.ccLine) }
@@ -75,6 +92,18 @@ struct HealthStatusView: View {
 }
 
 extension HealthStatusView {
+    /// "Day length in Belgium: about 8 h 10 min now, 50 min shorter than four weeks ago."
+    fileprivate func dayLength() -> String? {
+        guard let country = settings.country,
+              let day = DayLength.change(country: country.code, on: .now, calendar: .current) else { return nil }
+        let language = settings.language
+        let name = country.name(language)
+        let now = HealthFormat.duration(minutes: day.now, language: language)
+        if abs(day.change) < DayLength.sameMinutes { return settings.text(.dayLengthSame, name, now) }
+        let change = HealthFormat.duration(minutes: abs(day.change), language: language)
+        return settings.text(day.change < 0 ? .dayLengthShorter : .dayLengthLonger, name, now, change)
+    }
+
     /// "Daily averages from 7 to 13 December": the window ends yesterday.
     fileprivate func range(_ picture: WeekPicture) -> String? {
         guard let start = picture.windowStart,

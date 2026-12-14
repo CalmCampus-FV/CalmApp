@@ -38,8 +38,8 @@ struct CheckinHomeView: View {
             // Show the result once the cover is gone, so the push is not lost.
             if finished { finished = false; showResult = true }
         }) {
-            CheckinFlowView { answers in
-                _ = try? modelContext.saveWeeklyCheckin(answers)
+            CheckinFlowView { answers, tags in
+                _ = try? modelContext.saveWeeklyCheckin(answers, tags: tags)
                 finished = true
                 asking = false
             } onCancel: { asking = false }

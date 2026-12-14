@@ -10,7 +10,7 @@ final class WeeklyStorageTests: XCTestCase {
     }
 
     private func makeContext() throws -> ModelContext {
-        let container = try ModelContainer(for: WeeklyAnswer.self,
+        let container = try ModelContainer(for: WeeklyAnswer.self, WeeklyTag.self,
                                            configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         return ModelContext(container)
     }

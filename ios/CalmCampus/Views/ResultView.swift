@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 /// A pointer to support. It never shows a count, a grade or a mark.
@@ -6,6 +7,17 @@ struct ResultView: View {
     let openSupport: () -> Void
 
     @Environment(AppSettings.self) private var settings
+    /// What the person marked as shaping this week. Shown only; never part of the result.
+    @Query private var tagRows: [WeeklyTag]
+
+    init(summary: WeekSummary, openSupport: @escaping () -> Void) {
+        self.summary = summary
+        self.openSupport = openSupport
+        let week = summary.weekStart
+        _tagRows = Query(filter: #Predicate<WeeklyTag> { $0.weekStart == week })
+    }
+
+    private var tags: [WeekTag] { WeeklyTag.tags(tagRows, week: summary.weekStart) }
 
     /// The chosen institution's service that fits this result best.
     private var institutionService: SupportService? {
@@ -49,6 +61,13 @@ struct ResultView: View {
                 }
             }
 
+            if !tags.isEmpty {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(settings.text(.tagsHeading)).font(.ccTitle3).accessibilityAddTraits(.isHeader)
+                    Card { TagList(tags: tags) }
+                }
+            }
+
             VStack(alignment: .leading, spacing: 12) {
                 Text(settings.text(.resultNextHeading)).font(.ccTitle3).accessibilityAddTraits(.isHeader)
                 if summary.level == .steady {
@@ -85,5 +104,20 @@ struct ResultView: View {
         .disclaimerFooter()
         .navigationTitle(settings.text(.resultKicker))
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// The marks of what shaped a week, one per line with its symbol.
+struct TagList: View {
+    let tags: [WeekTag]
+    @Environment(AppSettings.self) private var settings
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            ForEach(tags) { tag in
+                Label(settings.text(tag.label), systemImage: tag.symbol)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
     }
 }

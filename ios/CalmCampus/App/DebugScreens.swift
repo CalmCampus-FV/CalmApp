@@ -4,7 +4,7 @@ import SwiftData
 
 /// Debug builds only, for looking at screens in the simulator without tapping. Never part of a
 /// Release (TestFlight or App Store) build, so no example data can reach the product.
-/// Launch arguments: -ccScreen flow|result|resultcare|health|healthstep, -ccTab checkin|weeks|support|about, -ccExampleWeeks YES,
+/// Launch arguments: -ccScreen flow|tags|result|resultcare|health|healthstep, -ccTab checkin|weeks|support|about, -ccExampleWeeks YES,
 /// -ccExampleHealth YES, -ccScroll center|bottom. Settings can be set too, for example -settings.country US.
 enum DebugScreens {
     private static var defaults: UserDefaults { .standard }
@@ -42,9 +42,10 @@ enum DebugScreens {
             ["sleep": .yes, "planning": .skipped, "energy": .no, "connection": .no],
             ["sleep": .yes, "planning": .yes, "energy": .yes, "connection": .no],
         ]
+        let tags: [Set<WeekTag>] = [[.exams], [.nothing], [.travelled, .social], [.exams, .ill]]
         for (back, answers) in weeks.enumerated() {
             let date = Calendar.current.date(byAdding: .day, value: -7 * back, to: .now) ?? .now
-            _ = try? context.saveWeeklyCheckin(answers, on: date)
+            _ = try? context.saveWeeklyCheckin(answers, tags: tags[back % tags.count], on: date)
         }
     }
 }
