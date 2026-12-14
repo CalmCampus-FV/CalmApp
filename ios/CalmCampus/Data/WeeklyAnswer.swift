@@ -24,14 +24,21 @@ final class WeeklyAnswer {
 }
 
 extension ModelContext {
-    /// Saves a check-in for the week containing `date`. A redo replaces that week, so there is
-    /// never more than one entry per week. Missing answers are stored as skipped.
+    /// Saves a check-in for the week containing `date`, with the optional marks of what shaped
+    /// it. A redo replaces that week, marks included, so there is never more than one entry per
+    /// week. Missing answers are stored as skipped.
     @discardableResult
-    func saveWeeklyCheckin(_ answers: [String: WeeklyResponse], on date: Date = .now,
+    func saveWeeklyCheckin(_ answers: [String: WeeklyResponse], tags: Set<WeekTag> = [], on date: Date = .now,
                            calendar: Calendar = WeeklyScoring.isoCalendar) throws -> Date {
         let week = WeeklyScoring.weekStart(for: date, calendar: calendar)
         for old in try fetch(FetchDescriptor<WeeklyAnswer>(predicate: #Predicate { $0.weekStart == week })) {
             delete(old)
+        }
+        for old in try fetch(FetchDescriptor<WeeklyTag>(predicate: #Predicate { $0.weekStart == week })) {
+            delete(old)
+        }
+        for tag in WeekTag.sorted(tags) {
+            insert(WeeklyTag(weekStart: week, tag: tag))
         }
         for question in WeeklyQuestions.all {
             insert(WeeklyAnswer(weekStart: week, question: question,
@@ -43,6 +50,7 @@ extension ModelContext {
 
     func deleteAllWeeklyData() throws {
         try delete(model: WeeklyAnswer.self)
+        try delete(model: WeeklyTag.self)
         try save()
     }
 }

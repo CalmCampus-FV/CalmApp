@@ -61,7 +61,9 @@ private struct DebugScreenView: View {
     var body: some View {
         switch screen {
         case "flow":
-            CheckinFlowView(onFinish: { _ in }, onCancel: {})
+            CheckinFlowView(onFinish: { _, _ in }, onCancel: {})
+        case "tags":
+            CheckinFlowView(onFinish: { _, _ in }, onCancel: {}, startOnTags: true)
         case "result", "resultcare":
             let week = WeeklyScoring.weekStart(for: .now)
             let care = screen == "resultcare"

@@ -42,6 +42,9 @@ enum S: String, CaseIterable {
     case healthNameSleep, healthNameRegularity, healthNameSteps, healthNameExercise, healthNameDaylight
     case healthNameMindful, healthNameResting, healthNameVariability, healthNameMood
     case healthPerNight, healthNightToNight, healthPerDay, healthPerSession, healthOnAverage, healthWeekRange, healthShownOnCheckin
+    case tagsTitle, tagsLead, tagsDone, tagsSkip, tagsOptional, tagsHeading, tagsMarked
+    case tagExams, tagIll, tagTravelled, tagSocial, tagNothing
+    case dayLengthShorter, dayLengthLonger, dayLengthSame
     case languageAndCountryHeading
 
     func text(_ language: AppLanguage) -> String { Self.table[self]!.resolve(language) }
@@ -247,13 +250,13 @@ enum S: String, CaseIterable {
                              "Wat goed werkte:\n\n\nWat onduidelijk was:\n\n\nIets anders:\n",
                              "Ce qui a bien fonctionné :\n\n\nCe qui n'était pas clair :\n\n\nAutre chose :\n"),
         .privacyHeading: t("Your data", "Je gegevens", "Tes données"),
-        .privacyBody: t("Your answers are saved on this phone only. If you connect Apple Health, CalmCampus reads your sleep, activity, time in daylight, mindful minutes, heart rate and State of Mind from it, only on this phone, and never writes to it. There are no accounts, no analytics and no tracking, and the app makes no network calls. It only opens a support link or an email draft when you tap one. Screen time is planned.",
-                        "Je antwoorden worden alleen op deze telefoon bewaard. Als je de Gezondheid-app koppelt, leest CalmCampus daar je slaap, activiteit, tijd in daglicht, mindfulminuten, hartslag en gemoedstoestand uit, alleen op deze telefoon, en schrijft er nooit iets in. Er zijn geen accounts, geen analyses en geen tracking, en de app maakt geen netwerkverbindingen. Ze opent alleen een ondersteuningslink of een e-mailconcept als jij daarop tikt. Schermtijd is gepland.",
-                        "Tes réponses sont enregistrées uniquement sur ce téléphone. Si tu connectes l'app Santé, CalmCampus y lit ton sommeil, ton activité, ton temps à la lumière du jour, tes minutes de pleine conscience, ton rythme cardiaque et ton état d'esprit, uniquement sur ce téléphone, et n'y écrit jamais rien. Il n'y a ni compte, ni statistiques, ni suivi, et l'application n'établit aucune connexion réseau. Elle n'ouvre un lien de soutien ou un brouillon d'e-mail que si tu touches l'un d'eux. Le temps d'écran est prévu."),
+        .privacyBody: t("Your answers, and what you mark about your week, are saved on this phone only. If you connect Apple Health, CalmCampus reads your sleep, activity, time in daylight, mindful minutes, heart rate and State of Mind from it, only on this phone, and never writes to it. There are no accounts, no analytics and no tracking, and the app makes no network calls. It only opens a support link or an email draft when you tap one. Screen time is planned.",
+                        "Je antwoorden, en wat je over je week aanduidt, worden alleen op deze telefoon bewaard. Als je de Gezondheid-app koppelt, leest CalmCampus daar je slaap, activiteit, tijd in daglicht, mindfulminuten, hartslag en gemoedstoestand uit, alleen op deze telefoon, en schrijft er nooit iets in. Er zijn geen accounts, geen analyses en geen tracking, en de app maakt geen netwerkverbindingen. Ze opent alleen een ondersteuningslink of een e-mailconcept als jij daarop tikt. Schermtijd is gepland.",
+                        "Tes réponses, et ce que tu indiques sur ta semaine, sont enregistrées uniquement sur ce téléphone. Si tu connectes l'app Santé, CalmCampus y lit ton sommeil, ton activité, ton temps à la lumière du jour, tes minutes de pleine conscience, ton rythme cardiaque et ton état d'esprit, uniquement sur ce téléphone, et n'y écrit jamais rien. Il n'y a ni compte, ni statistiques, ni suivi, et l'application n'établit aucune connexion réseau. Elle n'ouvre un lien de soutien ou un brouillon d'e-mail que si tu touches l'un d'eux. Le temps d'écran est prévu."),
         .deleteHeading: t("Delete my data", "Wis mijn gegevens", "Supprimer mes données"),
-        .deleteBody: t("Removes every answer and setting stored on this phone. It cannot be undone. Access to Apple Health is managed by iOS, in the Health app or in Settings.",
-                       "Verwijdert elk antwoord en elke instelling die op deze telefoon staat. Dit kan niet ongedaan gemaakt worden. Toegang tot de Gezondheid-app wordt door iOS beheerd, in de Gezondheid-app of in Instellingen.",
-                       "Efface toutes les réponses et tous les réglages stockés sur ce téléphone. Cette action est définitive. L'accès à l'app Santé est géré par iOS, dans l'app Santé ou dans Réglages."),
+        .deleteBody: t("Removes every answer, every mark of what shaped a week and every setting stored on this phone. It cannot be undone. Access to Apple Health is managed by iOS, in the Health app or in Settings.",
+                       "Verwijdert elk antwoord, alles wat je over je weken aanduidde en elke instelling die op deze telefoon staat. Dit kan niet ongedaan gemaakt worden. Toegang tot de Gezondheid-app wordt door iOS beheerd, in de Gezondheid-app of in Instellingen.",
+                       "Efface toutes les réponses, tout ce que tu as indiqué sur tes semaines et tous les réglages stockés sur ce téléphone. Cette action est définitive. L'accès à l'app Santé est géré par iOS, dans l'app Santé ou dans Réglages."),
         .deleteButton: t("Delete my data", "Wis mijn gegevens", "Supprimer mes données"),
         .deleteConfirm: t("Delete everything on this phone?", "Alles op deze telefoon wissen?", "Tout supprimer sur ce téléphone ?"),
         .deleteYes: t("Yes, delete", "Ja, wissen", "Oui, supprimer"),
@@ -342,6 +345,33 @@ enum S: String, CaseIterable {
                                  "Connectée. Tes 7 derniers jours sont dans l'onglet Bilan."),
         .languageAndCountryHeading: t("Language and country", "Taal en land", "Langue et pays"),
         .healthWeekRange: t("Daily averages from %@ to %@", "Daggemiddelden van %@ tot %@", "Moyennes par jour du %@ au %@"),
+
+        // What shaped the week: one optional step after the four questions. Never part of the result.
+        .tagsTitle: t("Anything that shaped this week?", "Heeft iets je week bepaald?", "Quelque chose a marqué ta semaine ?"),
+        .tagsLead: t("Optional. Pick any that fit. It is not part of your result, and it stays on this phone, next to this week.",
+                     "Optioneel. Kies wat past. Het hoort niet bij je resultaat en blijft op deze telefoon, bij deze week.",
+                     "Facultatif. Choisis ce qui correspond. Cela ne fait pas partie de ton résultat et reste sur ce téléphone, avec cette semaine."),
+        .tagsDone: t("Done", "Klaar", "Terminé"),
+        .tagsSkip: t("Skip this step", "Deze stap overslaan", "Passer cette étape"),
+        .tagsOptional: t("Optional", "Optioneel", "Facultatif"),
+        .tagsHeading: t("What shaped this week", "Wat je week bepaalde", "Ce qui a marqué ta semaine"),
+        .tagsMarked: t("You marked: %@", "Je duidde aan: %@", "Tu as indiqué : %@"),
+        .tagExams: t("Exams or deadlines", "Examens of deadlines", "Examens ou échéances"),
+        .tagIll: t("Feeling ill", "Ziek", "Malade"),
+        .tagTravelled: t("Travelled", "Op reis", "En voyage"),
+        .tagSocial: t("A big social event", "Een groot sociaal evenement", "Un grand événement social"),
+        .tagNothing: t("Nothing special", "Niets bijzonders", "Rien de spécial"),
+
+        // Day length in the chosen country, from the date. Explains, never judges.
+        .dayLengthShorter: t("Day length in %1$@: about %2$@ now, %3$@ shorter than four weeks ago.",
+                             "Daglengte in %1$@: nu ongeveer %2$@, %3$@ korter dan vier weken geleden.",
+                             "Durée du jour (%1$@) : environ %2$@ en ce moment, %3$@ de moins qu'il y a quatre semaines."),
+        .dayLengthLonger: t("Day length in %1$@: about %2$@ now, %3$@ longer than four weeks ago.",
+                            "Daglengte in %1$@: nu ongeveer %2$@, %3$@ langer dan vier weken geleden.",
+                            "Durée du jour (%1$@) : environ %2$@ en ce moment, %3$@ de plus qu'il y a quatre semaines."),
+        .dayLengthSame: t("Day length in %1$@: about %2$@ now, about the same as four weeks ago.",
+                          "Daglengte in %1$@: nu ongeveer %2$@, ongeveer zoals vier weken geleden.",
+                          "Durée du jour (%1$@) : environ %2$@ en ce moment, à peu près comme il y a quatre semaines."),
     ]
 }
 

@@ -16,7 +16,7 @@ struct CalmCampusApp: App {
                 .environment(health)
                 .environment(\.locale, settings.language.locale)
         }
-        .modelContainer(for: WeeklyAnswer.self)
+        .modelContainer(for: [WeeklyAnswer.self, WeeklyTag.self])
         .onChange(of: scenePhase) { _, phase in
             // Read again when the app comes to the front. Never asks for permission.
             guard phase == .active, settings.healthConnected else { return }

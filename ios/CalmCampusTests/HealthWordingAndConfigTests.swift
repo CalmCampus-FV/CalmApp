@@ -14,6 +14,9 @@ final class HealthWordingAndConfigTests: XCTestCase {
         .healthMinutes, .healthBeatsPerMinute, .healthMilliseconds,
         .healthMoodUsualLine, .healthMoodLower, .healthMoodHigher, .healthRegularityLower, .healthRegularityHigher,
         .healthNameRegularity, .healthNightToNight,
+        .tagsTitle, .tagsLead, .tagsDone, .tagsSkip, .tagsOptional, .tagsHeading, .tagsMarked,
+        .tagExams, .tagIll, .tagTravelled, .tagSocial, .tagNothing,
+        .dayLengthShorter, .dayLengthLonger, .dayLengthSame,
         .healthMood1, .healthMood2, .healthMood3, .healthMood4, .healthMood5, .healthMood6, .healthMood7,
     ]
     private let claimWords = ["diagnos", "detect", "détect", "predict", "prédi", "voorspel", "prevent", "spot "]
