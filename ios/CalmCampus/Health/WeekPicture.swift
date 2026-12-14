@@ -46,10 +46,9 @@ struct WeekPicture: Equatable {
     static let minimumWindowDays = 4
     /// The usual needs this many days with a real value, else there is no comparison.
     static let minimumUsualDays = 7
-    /// Within 15 percent of the usual reads as "about your usual".
+    /// Within 15 percent of the usual reads as "about your usual". Metrics compared by
+    /// difference carry their own tolerance (see `HealthMetric.comparison`).
     static let tolerance = 0.15
-    /// For State of Mind valence (-1 to 1): within this much of the usual reads as "about".
-    static let valenceTolerance = 0.15
 
     static func make(days: [HealthDay], now: Date, calendar: Calendar) -> WeekPicture {
         let today = calendar.startOfDay(for: now)
@@ -88,15 +87,15 @@ struct WeekPicture: Equatable {
         }
         let relation = switch comparison {
         case .ratio: relation(thisWeek, usual)
-        case .difference: differenceRelation(thisWeek, usual)
+        case .difference(let tolerance): differenceRelation(thisWeek, usual, tolerance: tolerance)
         }
         return Metric(thisWeek: thisWeek, usual: usual, relation: relation)
     }
 
-    static func differenceRelation(_ thisWeek: Double, _ usual: Double) -> Relation {
+    static func differenceRelation(_ thisWeek: Double, _ usual: Double, tolerance: Double) -> Relation {
         let epsilon = 1e-9
-        if thisWeek < usual - valenceTolerance - epsilon { return .lower }
-        if thisWeek > usual + valenceTolerance + epsilon { return .higher }
+        if thisWeek < usual - tolerance - epsilon { return .lower }
+        if thisWeek > usual + tolerance + epsilon { return .higher }
         return .about
     }
 

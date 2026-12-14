@@ -29,28 +29,36 @@ enum HealthFormat {
     }
 
     static func relation(_ relation: WeekPicture.Relation, for metric: HealthMetric) -> S {
-        guard metric == .stateOfMind else { return self.relation(relation) }
-        switch relation {
-        case .lower: return .healthMoodLower
-        case .about: return .healthAbout
-        case .higher: return .healthMoodHigher
+        switch (metric, relation) {
+        case (_, .about): .healthAbout
+        case (.stateOfMind, .lower): .healthMoodLower
+        case (.stateOfMind, .higher): .healthMoodHigher
+        case (.sleepRegularity, .lower): .healthRegularityLower
+        case (.sleepRegularity, .higher): .healthRegularityHigher
+        default: self.relation(relation)
         }
+    }
+
+    /// "35 min" or "1 h 10 min", rounded to the nearest 5 minutes.
+    static func duration(minutes: Double, language: AppLanguage) -> String {
+        let rounded = Int((minutes / 5).rounded()) * 5
+        if rounded < 60 {
+            return String(format: S.healthMinutes.text(language), locale: language.locale, String(rounded))
+        }
+        return String(format: S.healthHoursMinutes.text(language), locale: language.locale, rounded / 60, rounded % 60)
     }
 
     /// The sentence a value sits in, for example "Steps: about %@ a day".
     static func line(_ metric: HealthMetric) -> S {
         switch metric {
         case .sleep: .healthSleepLine
+        case .sleepRegularity: .healthRegularityLine
         case .steps: .healthStepsLine
-        case .distance: .healthDistanceLine
         case .exercise: .healthExerciseLine
-        case .activeEnergy: .healthEnergyLine
         case .daylight: .healthDaylightLine
         case .mindful: .healthMindfulLine
-        case .heartRate: .healthHeartRateLine
         case .restingHeartRate: .healthRestingLine
         case .heartRateVariability: .healthVariabilityLine
-        case .respiratoryRate: .healthRespiratoryLine
         case .stateOfMind: .healthMoodLine
         }
     }
@@ -66,32 +74,17 @@ enum HealthFormat {
         }
         switch metric {
         case .sleep: return sleep(hours: value, language: language)
+        case .sleepRegularity: return duration(minutes: value, language: language)
         case .steps: return steps(value, language: language)
-        case .distance: return distance(kilometres: value, language: language)
         case .exercise, .daylight, .mindful:
             return unit(.healthMinutes, number(value.rounded(), fractionDigits: 0, language: language))
-        case .activeEnergy:
-            return unit(.healthKilocalories, number(value.rounded(), fractionDigits: 0, language: language))
-        case .heartRate, .restingHeartRate:
+        case .restingHeartRate:
             return unit(.healthBeatsPerMinute, number(value.rounded(), fractionDigits: 0, language: language))
         case .heartRateVariability:
             return unit(.healthMilliseconds, number(value.rounded(), fractionDigits: 0, language: language))
-        case .respiratoryRate:
-            return unit(.healthBreathsPerMinute, number(value.rounded(), fractionDigits: 0, language: language))
         case .stateOfMind:
             return mood(valence: value).text(language)
         }
-    }
-
-    /// Kilometres, or miles where the iPhone's region uses them (United States, United Kingdom).
-    static func distance(kilometres: Double, language: AppLanguage,
-                         region: String? = Locale.current.region?.identifier) -> String {
-        if let region, ["US", "GB", "LR", "MM"].contains(region) {
-            return String(format: S.healthMiles.text(language), locale: language.locale,
-                          number(kilometres / 1.609344, fractionDigits: 1, language: language))
-        }
-        return String(format: S.healthKilometres.text(language), locale: language.locale,
-                      number(kilometres, fractionDigits: 1, language: language))
     }
 
     /// Apple's seven valence classes, from very unpleasant to very pleasant: -1 to 1 cut into
@@ -118,16 +111,13 @@ extension HealthMetric {
     var name: S {
         switch self {
         case .sleep: .healthNameSleep
+        case .sleepRegularity: .healthNameRegularity
         case .steps: .healthNameSteps
-        case .distance: .healthNameDistance
         case .exercise: .healthNameExercise
-        case .activeEnergy: .healthNameEnergy
         case .daylight: .healthNameDaylight
         case .mindful: .healthNameMindful
-        case .heartRate: .healthNameHeartRate
         case .restingHeartRate: .healthNameResting
         case .heartRateVariability: .healthNameVariability
-        case .respiratoryRate: .healthNameRespiratory
         case .stateOfMind: .healthNameMood
         }
     }
@@ -137,8 +127,9 @@ extension HealthMetric {
         switch self {
         case .sleep: .healthPerNight
         case .mindful: .healthPerSession
-        case .steps, .distance, .exercise, .activeEnergy, .daylight: .healthPerDay
-        case .heartRate, .restingHeartRate, .heartRateVariability, .respiratoryRate, .stateOfMind: .healthOnAverage
+        case .sleepRegularity: .healthNightToNight
+        case .steps, .exercise, .daylight: .healthPerDay
+        case .restingHeartRate, .heartRateVariability, .stateOfMind: .healthOnAverage
         }
     }
 
@@ -146,16 +137,13 @@ extension HealthMetric {
     var symbol: String {
         switch self {
         case .sleep: "bed.double.fill"
+        case .sleepRegularity: "clock.arrow.circlepath"
         case .steps: "figure.walk"
-        case .distance: "figure.run"
         case .exercise: "stopwatch.fill"
-        case .activeEnergy: "flame.fill"
         case .daylight: "sun.max.fill"
         case .mindful: "brain.head.profile"
-        case .heartRate: "heart.fill"
         case .restingHeartRate: "heart.circle.fill"
         case .heartRateVariability: "waveform.path.ecg"
-        case .respiratoryRate: "lungs.fill"
         case .stateOfMind: "face.smiling"
         }
     }

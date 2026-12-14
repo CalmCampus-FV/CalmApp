@@ -61,17 +61,14 @@ struct ExampleHealthSignals: HealthSignalProvider {
             let wiggle = Double(back % 3) * 0.04
             return HealthDay(day: Calendar.current.date(byAdding: .day, value: -back, to: today)!, values: [
                 .sleep: (thisWeek ? 6.3 : 7.4) + wiggle,
+                .sleepRegularity: (thisWeek ? 55 : 35) + wiggle * 100,
                 .steps: (thisWeek ? 9100 : 7600) * (1 + wiggle),
-                .distance: (thisWeek ? 6.4 : 5.2) + wiggle,
+                .stateOfMind: thisWeek ? 0.1 : 0.4,
+                .restingHeartRate: 58 + wiggle * 10,
                 .exercise: 31 + wiggle * 20,
-                .activeEnergy: 430 * (1 + wiggle),
                 .daylight: (thisWeek ? 22 : 41) + wiggle * 10,
                 .mindful: 10,
-                .heartRate: 74 + wiggle * 10,
-                .restingHeartRate: 58 + wiggle * 10,
                 .heartRateVariability: (thisWeek ? 38 : 47) + wiggle * 10,
-                .respiratoryRate: 14.5,
-                .stateOfMind: thisWeek ? 0.1 : 0.4,
             ])
         }
     }

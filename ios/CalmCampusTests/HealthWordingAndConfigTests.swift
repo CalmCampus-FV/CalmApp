@@ -9,10 +9,11 @@ final class HealthWordingAndConfigTests: XCTestCase {
         .healthLower, .healthAbout, .healthHigher, .healthNotEnough, .healthShownHere,
         .healthLoading, .healthNoData, .healthUnavailable, .welcomePoint4,
         .welcomeHealthTitle, .welcomeHealthBody, .welcomeHealthNotNow,
-        .healthDistanceLine, .healthExerciseLine, .healthEnergyLine, .healthDaylightLine, .healthMindfulLine,
-        .healthHeartRateLine, .healthRestingLine, .healthVariabilityLine, .healthRespiratoryLine, .healthMoodLine,
-        .healthKilometres, .healthMinutes, .healthKilocalories, .healthBeatsPerMinute, .healthMilliseconds, .healthBreathsPerMinute,
-        .healthMoodUsualLine, .healthMoodLower, .healthMoodHigher,
+        .healthRegularityLine, .healthExerciseLine, .healthDaylightLine, .healthMindfulLine,
+        .healthRestingLine, .healthVariabilityLine, .healthMoodLine,
+        .healthMinutes, .healthBeatsPerMinute, .healthMilliseconds,
+        .healthMoodUsualLine, .healthMoodLower, .healthMoodHigher, .healthRegularityLower, .healthRegularityHigher,
+        .healthNameRegularity, .healthNightToNight,
         .healthMood1, .healthMood2, .healthMood3, .healthMood4, .healthMood5, .healthMood6, .healthMood7,
     ]
     private let claimWords = ["diagnos", "detect", "détect", "predict", "prédi", "voorspel", "prevent", "spot "]
