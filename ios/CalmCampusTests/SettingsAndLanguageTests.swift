@@ -67,15 +67,20 @@ final class SettingsAndLanguageTests: XCTestCase {
 
     func testCheckinWorksWithoutInstitution() {
         XCTAssertNil(SupportData.institution(id: nil))
-        let other = SupportData.institution(id: "other")
-        XCTAssertNotNil(other)
-        XCTAssertNotNil(other?.advice)
-        XCTAssertTrue(other?.services.isEmpty ?? false)
+        XCTAssertNil(SupportData.institution(id: "other"), "Other is a picker choice, not an institution")
     }
 
     func testInstitutionsMapToTheirServices() {
-        XCTAssertEqual(SupportData.institutions.map(\.id), ["kuleuven", "kulak", "ugent", "uantwerpen", "vub", "uhasselt", "other"])
+        XCTAssertEqual(SupportData.belgium.map(\.id), ["kuleuven", "kulak", "ugent", "uantwerpen", "vub", "uhasselt"])
+        XCTAssertEqual(Set(SupportData.institutions.map(\.id)).count, SupportData.institutions.count, "duplicate id")
         for institution in SupportData.institutions {
+            XCTAssertNotNil(Countries.country(code: institution.country), "\(institution.id) is in a country without numbers")
+            XCTAssertFalse(institution.services.isEmpty, institution.id)
+            for service in institution.services {
+                for link in service.link?.allValues ?? [] {
+                    XCTAssertTrue(link.hasPrefix("https://"), "\(institution.id) link \(link)")
+                }
+            }
             for service in institution.serviceForLevel.values {
                 XCTAssertTrue(institution.services.contains { $0.id == service }, "\(institution.id) maps to missing service \(service)")
             }

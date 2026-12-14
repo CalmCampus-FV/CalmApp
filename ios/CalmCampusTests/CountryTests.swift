@@ -39,10 +39,33 @@ final class CountryTests: XCTestCase {
         XCTAssertEqual(settings.country?.code, "BE")
     }
 
-    func testBelgianInstitutionsOnlyShowForBelgium() {
-        XCTAssertTrue(makeSettings(region: "BE").showsInstitutions)
-        XCTAssertFalse(makeSettings(region: "NL").showsInstitutions)
+    func testInstitutionsFollowTheCountry() {
+        for code in ["BE", "NL", "LU", "CH", "FR"] {
+            XCTAssertTrue(makeSettings(region: code).showsInstitutions, code)
+            XCTAssertFalse(SupportData.institutions(in: code, language: .en).isEmpty, code)
+        }
+        XCTAssertFalse(makeSettings(region: "US").showsInstitutions)
         XCTAssertFalse(makeSettings(region: nil).showsInstitutions)
+    }
+
+    func testAnInstitutionFromAnotherCountryIsNotShown() {
+        let settings = makeSettings(region: "BE")
+        settings.institutionID = "ugent"
+        XCTAssertEqual(settings.institution?.id, "ugent")
+        settings.countrySelection = "NL"
+        XCTAssertNil(settings.institution)
+        XCTAssertEqual(settings.institutionID, "ugent", "kept for when the person switches back")
+        settings.countrySelection = "BE"
+        XCTAssertEqual(settings.institution?.id, "ugent")
+    }
+
+    func testFirstHelpLineFollowsTheAppLanguage() {
+        let defaults = UserDefaults(suiteName: "first-line-\(UUID().uuidString)")!
+        let french = AppSettings(defaults: defaults, deviceLanguage: { .fr }, deviceRegion: { "BE" })
+        XCTAssertTrue(french.firstHelpLine?.languages.contains("fr") ?? false)
+        let dutch = AppSettings(defaults: defaults, deviceLanguage: { .nl }, deviceRegion: { "BE" })
+        XCTAssertTrue(dutch.firstHelpLine?.languages.contains("nl") ?? false)
+        XCTAssertEqual(makeSettings(region: "FR").firstHelpLine?.id, "fr-3114")
     }
 
     func testEveryCountryHasAnEmergencyNumberAndAtLeastOneLine() {
@@ -71,7 +94,7 @@ final class CountryTests: XCTestCase {
         func numbers(_ code: String) -> [String] { Countries.country(code: code)?.lines.map(\.number) ?? [] }
         XCTAssertEqual(numbers("BE"), ["1813", "0800 32 123", "106", "107"])
         XCTAssertEqual(numbers("NL"), ["113"])
-        XCTAssertEqual(numbers("FR"), ["3114"])
+        XCTAssertEqual(numbers("FR"), ["3114", "3040"])
         XCTAssertEqual(numbers("US"), ["988"])
         XCTAssertEqual(numbers("GB"), ["116 123"])
     }

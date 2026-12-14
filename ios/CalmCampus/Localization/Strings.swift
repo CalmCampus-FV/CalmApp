@@ -22,7 +22,7 @@ enum S: String, CaseIterable {
     case supportScreenTitle, supportLead, institutionHeading, institutionHelp, institutionNone
     case institutionOther, institutionOtherAdvice, institutionServices, emergencyIntro, emergencyIntroOther
     case countryHeading, countryHelp, countryOther, countryOtherBody, findHelpline, helplinesHeading
-    case lineCrisis, lineListening, lineAlways, lineFree, lineCallOrText, lineLanguage, careLineHeading
+    case lineCrisis, lineListening, lineAlways, lineFree, lineCallOrText, lineLanguage, careLineHeading, resultInstitutionHeading
     case call, website, email, emailNote
     case aboutTitle, aboutIntro, aboutCredit, languageHeading, languageDevice
     case reminderHeading, reminderBody, reminderToggle, reminderDenied, notificationTitle, notificationBody
@@ -180,9 +180,9 @@ enum S: String, CaseIterable {
                             "Choisis-en un pour voir ses services aux étudiant·es. Le bilan fonctionne aussi sans cela."),
         .institutionNone: t("Not chosen", "Niet gekozen", "Non choisi"),
         .institutionOther: t("Other", "Andere", "Autre"),
-        .institutionOtherAdvice: t("Your institution's student services can tell you who to talk to. The numbers below are open to everyone in Belgium.",
-                                   "De studentendienst van je eigen instelling kan je zeggen bij wie je terechtkunt. De nummers hieronder zijn er voor iedereen in België.",
-                                   "Le service aux étudiant·es de ton établissement peut te dire à qui t'adresser. Les numéros ci-dessous sont ouverts à tous en Belgique."),
+        .institutionOtherAdvice: t("Your institution's student services can tell you who to talk to. The helplines above are there for everyone.",
+                                   "De studentendienst van je eigen instelling kan je zeggen bij wie je terechtkunt. De hulplijnen hierboven zijn er voor iedereen.",
+                                   "Le service aux étudiant·es de ton établissement peut te dire à qui t'adresser. Les lignes d'aide ci-dessus sont là pour tout le monde."),
         .institutionServices: t("Student services", "Studentendiensten", "Services aux étudiant·es"),
         .emergencyIntro: t("If you or someone else is in danger or needs help right now, call %@.",
                            "Ben jij of iemand anders in gevaar, of is er nu meteen hulp nodig? Bel %@.",
@@ -210,6 +210,7 @@ enum S: String, CaseIterable {
         .lineLanguage: t("In %@", "In het %@", "En %@"),
         .careLineHeading: t("If you would like to talk to someone today", "Als je vandaag met iemand wilt praten",
                             "Si tu as envie de parler à quelqu'un aujourd'hui"),
+        .resultInstitutionHeading: t("At your institution", "Bij je instelling", "Dans ton établissement"),
         .call: t("Call", "Bel", "Appeler"),
         .website: t("Open website", "Open website", "Ouvrir le site web"),
         .email: t("Send an email", "Stuur een e-mail", "Envoyer un e-mail"),

@@ -3,18 +3,25 @@ import SwiftUI
 struct SupportView: View {
     @Environment(AppSettings.self) private var settings
 
-    private var institution: Institution? { SupportData.institution(id: settings.institutionID) }
-
     private func institutionName(_ language: AppLanguage) -> String {
-        switch settings.institutionID {
-        case nil: settings.text(.institutionNone)
-        case "other": settings.text(.institutionOther)
-        default: institution?.name.resolve(language) ?? settings.text(.institutionNone)
-        }
+        if let institution = settings.institution { return institution.name.resolve(language) }
+        return settings.institutionID == SupportView.otherInstitution ? settings.text(.institutionOther) : settings.text(.institutionNone)
+    }
+
+    static let otherInstitution = "other"
+
+    /// The picker's value: an institution in the chosen country, "other", or nothing. A choice
+    /// made for another country reads as nothing here.
+    private var institutionSelection: Binding<String?> {
+        Binding(
+            get: {
+                if let institution = settings.institution { return institution.id }
+                return settings.institutionID == SupportView.otherInstitution ? SupportView.otherInstitution : nil
+            },
+            set: { settings.institutionID = $0 })
     }
 
     var body: some View {
-        @Bindable var settings = settings
         let language = settings.language
         let country = settings.country
         NavigationStack {
@@ -55,26 +62,27 @@ struct SupportView: View {
                     Section {
                         Card {
                             ChoiceMenu(title: settings.text(.institutionHeading), value: institutionName(language)) {
-                                Picker(settings.text(.institutionHeading), selection: $settings.institutionID) {
+                                Picker(settings.text(.institutionHeading), selection: institutionSelection) {
                                     Text(settings.text(.institutionNone)).tag(String?.none)
-                                    ForEach(SupportData.institutions.filter { $0.id != "other" }) { item in
+                                    ForEach(SupportData.institutions(in: country?.code, language: language)) { item in
                                         Text(item.name.resolve(language)).tag(String?.some(item.id))
                                     }
-                                    Text(settings.text(.institutionOther)).tag(String?.some("other"))
+                                    Text(settings.text(.institutionOther)).tag(String?.some(SupportView.otherInstitution))
                                 }
                             }
                             Text(settings.text(.institutionHelp))
                                 .font(.footnote)
                                 .foregroundStyle(Color.ccMuted)
                                 .fixedSize(horizontal: false, vertical: true)
-                            if settings.institutionID == "other" {
+                            if settings.institution == nil, settings.institutionID == SupportView.otherInstitution {
                                 Text(settings.text(.institutionOtherAdvice)).fixedSize(horizontal: false, vertical: true)
                             }
                         }
-                        if let institution, institution.id != "other" {
+                        if let institution = settings.institution {
                             ForEach(institution.services) { ServiceCard(service: $0) }
                             ForEach(institution.campusLines) { LineCard(line: $0) }
                         }
+                        ForEach(SupportData.nationalServices(in: country?.code)) { ServiceCard(service: $0) }
                     } header: {
                         SectionTitle(text: settings.text(.institutionHeading))
                     }
@@ -197,7 +205,7 @@ private struct SectionTitle: View {
     }
 }
 
-private struct ServiceCard: View {
+struct ServiceCard: View {
     let service: SupportService
     @Environment(AppSettings.self) private var settings
 

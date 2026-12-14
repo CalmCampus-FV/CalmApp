@@ -8,6 +8,8 @@ struct CheckinFlowView: View {
     @Environment(AppSettings.self) private var settings
     @State private var index = 0
     @State private var answers: [String: WeeklyResponse] = [:]
+    /// Set once the last answer is in, so a quick second tap cannot save the week twice.
+    @State private var finished = false
 
     private let questions = WeeklyQuestions.all
 
@@ -86,15 +88,19 @@ struct CheckinFlowView: View {
     }
 
     private func record(_ response: WeeklyResponse, for question: WeeklyQuestion) {
+        // Ignore taps on a question that is already sliding away.
+        guard !finished, question.id == questions[index].id else { return }
         answers[question.id] = response
         if index + 1 < questions.count {
             withAnimation(.easeInOut(duration: 0.3)) { index += 1 }
         } else {
+            finished = true
             onFinish(answers)
         }
     }
 
     private func goBack() {
+        guard !finished else { return }
         if index > 0 {
             withAnimation(.easeInOut(duration: 0.3)) { index -= 1 }
         } else {
