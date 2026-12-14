@@ -26,9 +26,10 @@ struct AboutView: View {
                 }
                 .listRowBackground(Color.ccCard)
 
-                Section(settings.text(.languageHeading)) {
-                    LanguagePicker().pickerStyle(.inline).labelsHidden()
-                }
+                Section {
+                    LanguagePicker().pickerStyle(.menu)
+                    CountryPicker().pickerStyle(.menu)
+                } header: { Text(settings.text(.languageAndCountryHeading)) }
                 .listRowBackground(Color.ccCard)
 
                 Section {
@@ -45,7 +46,7 @@ struct AboutView: View {
                 Section {
                     Text(settings.text(.healthIntro)).fixedSize(horizontal: false, vertical: true)
                     Text(settings.text(.healthScreenTime)).foregroundStyle(Color.ccMuted)
-                    HealthStatusView(intro: nil)
+                    HealthStatusView(intro: nil, compact: true)
                     if settings.healthConnected {
                         Button(settings.text(.healthHide)) { settings.healthConnected = false }
                         Text(settings.text(.healthAccessNote)).font(.footnote).foregroundStyle(Color.ccMuted)
@@ -55,7 +56,6 @@ struct AboutView: View {
                 .task(id: settings.healthConnected) {
                     await health.refresh(connected: settings.healthConnected)
                 }
-                .listRowBackground(Color.ccCard)
 
                 Section {
                     Label {

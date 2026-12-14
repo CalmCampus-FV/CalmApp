@@ -16,6 +16,7 @@ struct SupportView: View {
     var body: some View {
         @Bindable var settings = settings
         let language = settings.language
+        let country = settings.country
         NavigationStack {
             Screen(spacing: 24) {
                 Text(settings.text(.supportLead))
@@ -23,81 +24,168 @@ struct SupportView: View {
                     .foregroundStyle(Color.ccMuted)
                     .fixedSize(horizontal: false, vertical: true)
 
-                Card(fill: .ccTerracottaWash) {
-                    Label {
-                        Text(settings.text(.emergencyIntro))
-                            .font(.headline)
-                            .fixedSize(horizontal: false, vertical: true)
-                    } icon: {
-                        Image(systemName: "phone.fill").foregroundStyle(Color.ccTerracotta)
-                    }
-                    if let url = URL(string: "tel:112") {
-                        Link(destination: url) {
-                            Label("\(settings.text(.call)) 112", systemImage: "phone.fill")
-                        }
-                        .buttonStyle(CallButtonStyle())
-                    }
-                }
+                EmergencyCard(country: country)
 
                 Section {
                     Card {
-                        Menu {
-                            Picker(settings.text(.institutionHeading), selection: $settings.institutionID) {
-                                Text(settings.text(.institutionNone)).tag(String?.none)
-                                ForEach(SupportData.institutions) { item in
-                                    Text(item.name.resolve(language)).tag(String?.some(item.id))
-                                }
-                                Text(settings.text(.institutionOther)).tag(String?.some("other"))
-                            }
-                        } label: {
-                            HStack {
-                                Text(institutionName(language))
-                                    .font(.headline)
-                                    .foregroundStyle(Color.ccInk)
-                                    .multilineTextAlignment(.leading)
-                                Spacer()
-                                Image(systemName: "chevron.up.chevron.down")
-                                    .font(.footnote.weight(.semibold))
-                                    .foregroundStyle(Color.ccSage)
-                            }
-                            .padding(.horizontal, 14)
-                            .frame(minHeight: 48)
-                            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.ccSageWash))
+                        ChoiceMenu(title: settings.text(.countryHeading),
+                                   value: country?.name(language) ?? settings.text(.countryOther)) {
+                            CountryPicker()
                         }
-                        .accessibilityLabel(settings.text(.institutionHeading))
-                        .accessibilityValue(institutionName(language))
-                        Text(settings.text(.institutionHelp))
+                        Text(settings.text(.countryHelp))
                             .font(.footnote)
                             .foregroundStyle(Color.ccMuted)
                             .fixedSize(horizontal: false, vertical: true)
-                        if settings.institutionID == "other" {
-                            Text(settings.text(.institutionOtherAdvice)).fixedSize(horizontal: false, vertical: true)
-                        }
                     }
                 } header: {
-                    SectionTitle(text: settings.text(.institutionHeading))
-                }
-
-                if let institution {
-                    Section {
-                        if let advice = institution.advice {
-                            Text(advice.resolve(language)).fixedSize(horizontal: false, vertical: true)
-                        }
-                        ForEach(institution.services) { ServiceCard(service: $0) }
-                        ForEach(institution.campusLines) { LineCard(line: $0) }
-                    } header: {
-                        SectionTitle(text: settings.text(.institutionServices))
-                    }
+                    SectionTitle(text: settings.text(.countryHeading))
                 }
 
                 Section {
-                    ForEach(SupportData.nationalLines) { LineCard(line: $0) }
+                    if let country {
+                        ForEach(country.lines) { HelpLineCard(line: $0) }
+                    } else {
+                        OtherCountryCard()
+                    }
                 } header: {
-                    SectionTitle(text: settings.text(.nationalHeading))
+                    SectionTitle(text: settings.text(.helplinesHeading))
+                }
+
+                if settings.showsInstitutions {
+                    Section {
+                        Card {
+                            ChoiceMenu(title: settings.text(.institutionHeading), value: institutionName(language)) {
+                                Picker(settings.text(.institutionHeading), selection: $settings.institutionID) {
+                                    Text(settings.text(.institutionNone)).tag(String?.none)
+                                    ForEach(SupportData.institutions.filter { $0.id != "other" }) { item in
+                                        Text(item.name.resolve(language)).tag(String?.some(item.id))
+                                    }
+                                    Text(settings.text(.institutionOther)).tag(String?.some("other"))
+                                }
+                            }
+                            Text(settings.text(.institutionHelp))
+                                .font(.footnote)
+                                .foregroundStyle(Color.ccMuted)
+                                .fixedSize(horizontal: false, vertical: true)
+                            if settings.institutionID == "other" {
+                                Text(settings.text(.institutionOtherAdvice)).fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        if let institution, institution.id != "other" {
+                            ForEach(institution.services) { ServiceCard(service: $0) }
+                            ForEach(institution.campusLines) { LineCard(line: $0) }
+                        }
+                    } header: {
+                        SectionTitle(text: settings.text(.institutionHeading))
+                    }
                 }
             }
             .disclaimerFooter()
             .navigationTitle(settings.text(.supportScreenTitle))
+        }
+    }
+}
+
+/// "In danger right now": the country's emergency number, or the advice to call the local one.
+struct EmergencyCard: View {
+    let country: Country?
+    @Environment(AppSettings.self) private var settings
+
+    var body: some View {
+        Card(fill: .ccTerracottaWash) {
+            Label {
+                Text(country.map { settings.text(.emergencyIntro, $0.emergency) } ?? settings.text(.emergencyIntroOther))
+                    .font(.headline)
+                    .fixedSize(horizontal: false, vertical: true)
+            } icon: {
+                Image(systemName: "phone.fill").foregroundStyle(Color.ccTerracotta)
+            }
+            if let country, let url = URL(string: "tel:" + country.emergency) {
+                Link(destination: url) {
+                    Label("\(settings.text(.call)) \(country.emergency)", systemImage: "phone.fill")
+                }
+                .buttonStyle(CallButtonStyle())
+            }
+        }
+    }
+}
+
+/// For a country the app has no numbers for: a pointer to Find A Helpline.
+struct OtherCountryCard: View {
+    @Environment(AppSettings.self) private var settings
+
+    var body: some View {
+        Card {
+            Text(settings.text(.countryOtherBody)).fixedSize(horizontal: false, vertical: true)
+            if let url = URL(string: Countries.findAHelpline) {
+                Link(destination: url) { Label(settings.text(.findHelpline), systemImage: "safari") }
+                    .buttonStyle(ActionButtonStyle())
+            }
+        }
+    }
+}
+
+/// A picker that looks like a field: the current choice, with a chevron, opening a menu.
+private struct ChoiceMenu<Choices: View>: View {
+    let title: String
+    let value: String
+    @ViewBuilder var choices: Choices
+
+    var body: some View {
+        Menu { choices } label: {
+            HStack {
+                Text(value)
+                    .font(.headline)
+                    .foregroundStyle(Color.ccInk)
+                    .multilineTextAlignment(.leading)
+                Spacer()
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Color.ccSage)
+            }
+            .padding(.horizontal, 14)
+            .frame(minHeight: 48)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.ccSageWash))
+        }
+        .accessibilityLabel(title)
+        .accessibilityValue(value)
+    }
+}
+
+/// One national helpline: name, what it is for, when it is open, and a call button.
+struct HelpLineCard: View {
+    let line: HelpLine
+    @Environment(AppSettings.self) private var settings
+
+    private var facts: String {
+        let language = settings.language
+        var parts: [String] = []
+        if line.always { parts.append(settings.text(.lineAlways)) }
+        if let hours = line.hours { parts.append(hours.resolve(language)) }
+        if line.free { parts.append(settings.text(.lineFree)) }
+        if line.text { parts.append(settings.text(.lineCallOrText)) }
+        if !line.languages.isEmpty {
+            let names = line.languages.compactMap { language.locale.localizedString(forLanguageCode: $0) }
+            let formatter = ListFormatter()
+            formatter.locale = language.locale
+            let list = formatter.string(from: names) ?? names.joined(separator: ", ")
+            parts.append(settings.text(.lineLanguage, list))
+        }
+        return parts.joined(separator: "  \u{00B7}  ")
+    }
+
+    var body: some View {
+        Card {
+            Text(line.name).font(.headline)
+            Text(settings.text(line.kind == .crisis ? .lineCrisis : .lineListening))
+                .fixedSize(horizontal: false, vertical: true)
+            Text(facts).font(.subheadline).foregroundStyle(Color.ccMuted)
+                .fixedSize(horizontal: false, vertical: true)
+            if let url = URL(string: "tel:" + line.tel) {
+                Link(destination: url) { Label("\(settings.text(.call)) \(line.number)", systemImage: "phone") }
+                    .buttonStyle(ActionButtonStyle())
+                    .padding(.top, 4)
+            }
         }
     }
 }
@@ -163,7 +251,7 @@ private struct LineCard: View {
 }
 
 /// A compact full width row button for calling, opening a site or writing an email.
-private struct ActionButtonStyle: ButtonStyle {
+struct ActionButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.subheadline.weight(.semibold))
@@ -175,7 +263,7 @@ private struct ActionButtonStyle: ButtonStyle {
     }
 }
 
-private struct CallButtonStyle: ButtonStyle {
+struct CallButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.headline)

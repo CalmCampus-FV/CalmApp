@@ -1,10 +1,11 @@
 #if DEBUG
-import Foundation
+import SwiftUI
 import SwiftData
 
 /// Debug builds only, for looking at screens in the simulator without tapping. Never part of a
 /// Release (TestFlight or App Store) build, so no example data can reach the product.
-/// Launch arguments: -ccScreen flow|result|health|healthstep, -ccTab checkin|weeks|support|about, -ccExampleWeeks YES, -ccExampleHealth YES.
+/// Launch arguments: -ccScreen flow|result|resultcare|health|healthstep, -ccTab checkin|weeks|support|about, -ccExampleWeeks YES,
+/// -ccExampleHealth YES, -ccScroll center|bottom. Settings can be set too, for example -settings.country US.
 enum DebugScreens {
     private static var defaults: UserDefaults { .standard }
 
@@ -19,6 +20,15 @@ enum DebugScreens {
     }
 
     static var exampleHealth: Bool { defaults.bool(forKey: "ccExampleHealth") }
+
+    /// -ccScroll center|bottom opens scrolling screens there, for screenshots of long screens.
+    static var scrollAnchor: UnitPoint {
+        switch defaults.string(forKey: "ccScroll") {
+        case "center": .center
+        case "bottom": .bottom
+        default: .top
+        }
+    }
 
     /// -ccScreen flow|result|health|healthstep opens that screen on its own.
     static var screen: String? { defaults.string(forKey: "ccScreen") }

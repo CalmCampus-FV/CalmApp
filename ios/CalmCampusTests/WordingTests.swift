@@ -29,7 +29,9 @@ final class WordingTests: XCTestCase {
             }
             for line in institution.campusLines { add(line.id + ".label", line.label); add(line.id + ".detail", line.detail) }
         }
-        for line in SupportData.nationalLines { add(line.id + ".label", line.label); add(line.id + ".detail", line.detail) }
+        for country in Countries.all {
+            for line in country.lines { add(line.id + ".hours", line.hours) }
+        }
         return result
     }
 

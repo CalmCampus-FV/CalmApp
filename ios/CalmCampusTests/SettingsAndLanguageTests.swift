@@ -39,8 +39,10 @@ final class SettingsAndLanguageTests: XCTestCase {
         settings.institutionID = "ugent"
         settings.languageOverride = .nl
         settings.reminderEnabled = true
+        settings.countryOverride = "US"
         settings.reset()
         XCTAssertNil(settings.institutionID)
+        XCTAssertNil(settings.countryOverride)
         XCTAssertNil(settings.languageOverride)
         XCTAssertFalse(settings.reminderEnabled)
         XCTAssertTrue(settings.welcomeSeen)
@@ -71,9 +73,8 @@ final class SettingsAndLanguageTests: XCTestCase {
         XCTAssertTrue(other?.services.isEmpty ?? false)
     }
 
-    func testInstitutionsAndNationalLines() {
+    func testInstitutionsMapToTheirServices() {
         XCTAssertEqual(SupportData.institutions.map(\.id), ["kuleuven", "kulak", "ugent", "uantwerpen", "vub", "uhasselt", "other"])
-        XCTAssertEqual(SupportData.nationalLines.map(\.number), ["112", "1813", "106", "107", "0800 32 123"])
         for institution in SupportData.institutions {
             for service in institution.serviceForLevel.values {
                 XCTAssertTrue(institution.services.contains { $0.id == service }, "\(institution.id) maps to missing service \(service)")

@@ -28,6 +28,8 @@ struct HealthCardView: View {
 struct HealthStatusView: View {
     /// Shown above the connect button; nil when the screen already explains Apple Health.
     var intro: S?
+    /// One line instead of the full list, for the About tab: the numbers live on the Check-in tab.
+    var compact = false
     @Environment(AppSettings.self) private var settings
     @Environment(HealthModel.self) private var health
 
@@ -47,12 +49,22 @@ struct HealthStatusView: View {
         case .noData:
             Text(settings.text(.healthNoData)).foregroundStyle(Color.ccMuted)
                 .fixedSize(horizontal: false, vertical: true)
+        case .ready where compact:
+            Label(settings.text(.healthShownOnCheckin), systemImage: "checkmark.circle")
+                .foregroundStyle(Color.ccInk)
+                .fixedSize(horizontal: false, vertical: true)
         case .ready(let picture):
-            Kicker(text: settings.text(.healthWeekTitle))
+            VStack(alignment: .leading, spacing: 4) {
+                Kicker(text: settings.text(.healthWeekTitle))
+                if let range = range(picture) {
+                    Text(range).font(.footnote).foregroundStyle(Color.ccMuted)
+                }
+            }
             VStack(spacing: 0) {
                 ForEach(Array(picture.shown.enumerated()), id: \.element.metric) { index, item in
                     if index > 0 { Divider().overlay(Color.ccLine) }
-                    HealthMetricRow(metric: item.value, kind: item.metric)
+                    HealthMetricRow(metric: item.value, kind: item.metric, days: picture.daily[item.metric] ?? [],
+                                    windowStart: picture.windowStart)
                         .padding(.vertical, 12)
                 }
             }
@@ -62,11 +74,24 @@ struct HealthStatusView: View {
     }
 }
 
+extension HealthStatusView {
+    /// "Daily averages from 7 to 13 December": the window ends yesterday.
+    fileprivate func range(_ picture: WeekPicture) -> String? {
+        guard let start = picture.windowStart,
+              let end = Calendar.current.date(byAdding: .day, value: WeekPicture.windowDays - 1, to: start)
+        else { return nil }
+        let style = Date.FormatStyle.dateTime.day().month(.wide).locale(settings.language.locale)
+        return settings.text(.healthWeekRange, start.formatted(style), end.formatted(style))
+    }
+}
+
 /// One value: name and usual on the left, this week and the comparison on the right. It reads
 /// as one sentence for VoiceOver, and stacks at large text sizes.
 private struct HealthMetricRow: View {
     let metric: WeekPicture.Metric
     let kind: HealthMetric
+    let days: [Double?]
+    let windowStart: Date?
     @Environment(AppSettings.self) private var settings
 
     private func format(_ value: Double) -> String {
@@ -117,6 +142,10 @@ private struct HealthMetricRow: View {
                 .fixedSize(horizontal: false, vertical: true)
                 if let relation = metric.relation {
                     RelationChip(relation: relation, text: settings.text(HealthFormat.relation(relation, for: kind)))
+                }
+                if days.count == WeekPicture.windowDays {
+                    WeekBars(days: days, usual: metric.usual, kind: kind, windowStart: windowStart)
+                        .padding(.top, 4)
                 }
             }
             .padding(.leading, 42)
@@ -175,5 +204,79 @@ struct HealthConnectButton: View {
             Label(settings.text(.healthConnect), systemImage: "heart.text.square")
         }
         .buttonStyle(.ccSecondary)
+    }
+}
+
+/// One small bar per day of the window, oldest on the left, with the usual as a dotted line.
+/// A day without data shows a dot, never a zero bar. Hidden from VoiceOver: the row's sentence
+/// already says the same.
+private struct WeekBars: View {
+    let days: [Double?]
+    let usual: Double?
+    let kind: HealthMetric
+    let windowStart: Date?
+    @Environment(AppSettings.self) private var settings
+
+    private let height: CGFloat = 34
+
+    /// Bar height from 0 to 1. State of Mind runs from -1 to 1, everything else from 0.
+    private func level(_ value: Double, top: Double) -> CGFloat {
+        if kind == .stateOfMind { return CGFloat((min(max(value, -1), 1) + 1) / 2) }
+        return top > 0 ? CGFloat(max(value, 0) / top) : 0
+    }
+
+    private var top: Double {
+        if kind == .stateOfMind { return 1 }
+        return max(days.compactMap { $0 }.max() ?? 0, usual ?? 0)
+    }
+
+    private func letter(_ index: Int) -> String {
+        guard let start = windowStart,
+              let date = Calendar.current.date(byAdding: .day, value: index, to: start) else { return "" }
+        return date.formatted(.dateTime.weekday(.narrow).locale(settings.language.locale))
+    }
+
+    var body: some View {
+        let top = top
+        VStack(spacing: 4) {
+            HStack(alignment: .bottom, spacing: 6) {
+                ForEach(days.indices, id: \.self) { index in
+                    Group {
+                        if let value = days[index] {
+                            Capsule()
+                                .fill(Color.ccSage.opacity(index == days.count - 1 ? 1 : 0.55))
+                                .frame(width: 10, height: max(4, level(value, top: top) * height))
+                        } else {
+                            Circle().fill(Color.ccLine).frame(width: 5, height: 5)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: height, alignment: .bottom)
+                }
+            }
+            .frame(height: height)
+            .overlay(alignment: .bottom) {
+                if let usual {
+                    GeometryReader { proxy in
+                        Path { path in
+                            let y = proxy.size.height * (1 - level(usual, top: top))
+                            path.move(to: CGPoint(x: 0, y: y))
+                            path.addLine(to: CGPoint(x: proxy.size.width, y: y))
+                        }
+                        .stroke(Color.ccMuted, style: StrokeStyle(lineWidth: 1, dash: [2, 3]))
+                    }
+                }
+            }
+            HStack(spacing: 6) {
+                ForEach(days.indices, id: \.self) { index in
+                    Text(letter(index))
+                        .font(.caption2)
+                        .foregroundStyle(Color.ccMuted)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+        }
+        .frame(maxWidth: 240)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .accessibilityHidden(true)
     }
 }

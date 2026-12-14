@@ -3,8 +3,13 @@ import Foundation
 // Generated once from CalmWeb docs/quivr/config/universities/quivr.json (verified dates are in the source).
 // Text there exists in Dutch and English only; French falls back to English for these service details.
 // Re-check every number and link before each release.
+// These are Belgian institutions: the Support tab offers them only when the country is Belgium.
+// National emergency numbers and helplines live in Countries.swift.
 
 enum SupportData {
+    /// The country whose institutions are listed here.
+    static let institutionCountry = "BE"
+
     static let institutions: [Institution] = [
         Institution(
             id: "kuleuven",
@@ -171,13 +176,5 @@ enum SupportData {
             serviceForLevel: [:],
             campusLines: [
             ]),
-    ]
-
-    static let nationalLines: [EmergencyLine] = [
-        EmergencyLine(id: "general", number: "112", tel: "112", label: LocalizedText(en: "Emergency: ambulance and fire brigade", nl: "Noodnummer: ziekenwagen en brandweer", fr: "Urgences : ambulance et pompiers"), detail: LocalizedText(en: "Free, anywhere in Europe.", nl: "Gratis, in heel Europa.", fr: "Gratuit, partout en Europe.")),
-        EmergencyLine(id: "zelfmoordlijn", number: "1813", tel: "1813", label: LocalizedText(en: "Zelfmoordlijn 1813 (suicide line), 24/7", nl: "Zelfmoordlijn 1813, 24/7", fr: "Zelfmoordlijn 1813, 24h/24 (en néerlandais)"), detail: LocalizedText(en: "Anonymous and free, in Dutch. Chat every day from 17:00 to midnight, Wednesdays from 12:00.", nl: "Anoniem en gratis. Chat elke dag van 17 tot 24 uur, op woensdag vanaf 12 uur.", fr: "Anonyme et gratuit, en néerlandais.")),
-        EmergencyLine(id: "tele-onthaal", number: "106", tel: "106", label: LocalizedText(en: "Tele-Onthaal 106 (listening line), 24/7", nl: "Tele-Onthaal 106, 24/7", fr: "Tele-Onthaal 106, 24h/24 (en néerlandais)"), detail: LocalizedText(en: "Someone to talk to about anything. Free and anonymous, in Dutch.", nl: "Praten helpt. Gratis en anoniem.", fr: "Quelqu'un à qui parler de tout. Gratuit et anonyme, en néerlandais.")),
-        EmergencyLine(id: "tele-accueil", number: "107", tel: "107", label: LocalizedText(en: "Télé-Accueil 107 (listening line), 24/7", nl: "Télé-Accueil 107, 24/7 (Frans)", fr: "Télé-Accueil 107, 24h/24"), detail: LocalizedText(en: "A listening line in French. Free.", nl: "Een luisterlijn in het Frans. Gratis.", fr: "Une ligne d'écoute en français. Gratuite.")),
-        EmergencyLine(id: "prevention-suicide", number: "0800 32 123", tel: "080032123", label: LocalizedText(en: "Centre de Prévention du Suicide (suicide line), 24/7", nl: "Centre de Prévention du Suicide, 24/7 (Frans)", fr: "Centre de Prévention du Suicide, 24h/24"), detail: LocalizedText(en: "A specialised listening line in French. Anonymous and free.", nl: "Een gespecialiseerde luisterlijn in het Frans. Anoniem en gratis.", fr: "Une ligne d'écoute spécialisée en français. Anonyme et gratuite.")),
     ]
 }

@@ -39,11 +39,19 @@ struct WelcomeView: View {
                         }
                     }
                 }
-                HStack {
-                    Label(settings.text(.languageHeading), systemImage: "globe")
-                        .foregroundStyle(Color.ccMuted)
-                    Spacer()
-                    LanguagePicker().pickerStyle(.menu).labelsHidden()
+                VStack(spacing: 4) {
+                    HStack {
+                        Label(settings.text(.languageHeading), systemImage: "globe")
+                            .foregroundStyle(Color.ccMuted)
+                        Spacer()
+                        LanguagePicker().pickerStyle(.menu).labelsHidden()
+                    }
+                    HStack {
+                        Label(settings.text(.countryHeading), systemImage: "flag")
+                            .foregroundStyle(Color.ccMuted)
+                        Spacer()
+                        CountryPicker().pickerStyle(.menu).labelsHidden()
+                    }
                 }
             } actions: {
                 Button(settings.text(.welcomeStart)) {

@@ -109,6 +109,9 @@ struct Screen<Content: View>: View {
                 .padding(.vertical, 12)
         }
         .scrollIndicators(.hidden)
+        #if DEBUG
+        .defaultScrollAnchor(DebugScreens.scrollAnchor)
+        #endif
         .background(Color.ccPaper.ignoresSafeArea())
         .foregroundStyle(Color.ccInk)
     }
@@ -214,5 +217,8 @@ extension View {
             .foregroundStyle(Color.ccInk)
             .tint(Color.ccSage)
             .environment(\.defaultMinListRowHeight, 48)
+            #if DEBUG
+            .defaultScrollAnchor(DebugScreens.scrollAnchor)
+            #endif
     }
 }

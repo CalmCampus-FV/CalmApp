@@ -2,16 +2,16 @@ import Foundation
 
 /// Turns Apple Health numbers into short, rounded, localised text. Pure and testable.
 enum HealthFormat {
-    /// "6 h 40 min", rounded to the nearest 10 minutes.
+    /// "6 h 45 min", rounded to the nearest 5 minutes.
     static func sleep(hours: Double, language: AppLanguage) -> String {
-        let minutes = Int((hours * 60 / 10).rounded()) * 10
+        let minutes = Int((hours * 60 / 5).rounded()) * 5
         return String(format: S.healthHoursMinutes.text(language), locale: language.locale,
                       minutes / 60, minutes % 60)
     }
 
-    /// "7,200" in English, rounded to the nearest hundred, with the language's thousands separator.
+    /// "7,210" in English, rounded to the nearest ten, with the language's thousands separator.
     static func steps(_ count: Double, language: AppLanguage) -> String {
-        let rounded = Int((count / 100).rounded()) * 100
+        let rounded = Int((count / 10).rounded()) * 10
         let formatter = NumberFormatter()
         formatter.locale = language.locale
         formatter.numberStyle = .decimal
@@ -67,11 +67,11 @@ enum HealthFormat {
         switch metric {
         case .sleep: return sleep(hours: value, language: language)
         case .steps: return steps(value, language: language)
-        case .distance: return unit(.healthKilometres, number(value, fractionDigits: 1, language: language))
+        case .distance: return distance(kilometres: value, language: language)
         case .exercise, .daylight, .mindful:
             return unit(.healthMinutes, number(value.rounded(), fractionDigits: 0, language: language))
         case .activeEnergy:
-            return unit(.healthKilocalories, number((value / 10).rounded() * 10, fractionDigits: 0, language: language))
+            return unit(.healthKilocalories, number(value.rounded(), fractionDigits: 0, language: language))
         case .heartRate, .restingHeartRate:
             return unit(.healthBeatsPerMinute, number(value.rounded(), fractionDigits: 0, language: language))
         case .heartRateVariability:
@@ -81,6 +81,17 @@ enum HealthFormat {
         case .stateOfMind:
             return mood(valence: value).text(language)
         }
+    }
+
+    /// Kilometres, or miles where the iPhone's region uses them (United States, United Kingdom).
+    static func distance(kilometres: Double, language: AppLanguage,
+                         region: String? = Locale.current.region?.identifier) -> String {
+        if let region, ["US", "GB", "LR", "MM"].contains(region) {
+            return String(format: S.healthMiles.text(language), locale: language.locale,
+                          number(kilometres / 1.609344, fractionDigits: 1, language: language))
+        }
+        return String(format: S.healthKilometres.text(language), locale: language.locale,
+                      number(kilometres, fractionDigits: 1, language: language))
     }
 
     /// Apple's seven valence classes, from very unpleasant to very pleasant: -1 to 1 cut into

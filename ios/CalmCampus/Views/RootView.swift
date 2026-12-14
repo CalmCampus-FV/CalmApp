@@ -62,13 +62,14 @@ private struct DebugScreenView: View {
         switch screen {
         case "flow":
             CheckinFlowView(onFinish: { _ in }, onCancel: {})
-        case "result":
+        case "result", "resultcare":
             let week = WeeklyScoring.weekStart(for: .now)
+            let care = screen == "resultcare"
             NavigationStack {
                 ResultView(summary: WeeklyScoring.summaries(from: [
                     StoredAnswer(weekStart: week, questionID: "sleep", response: .yes),
                     StoredAnswer(weekStart: week, questionID: "energy", response: .yes),
-                    StoredAnswer(weekStart: week, questionID: "planning", response: .no),
+                    StoredAnswer(weekStart: week, questionID: "planning", response: care ? .yes : .no),
                     StoredAnswer(weekStart: week, questionID: "connection", response: .no),
                 ])[0], openSupport: {})
             }
