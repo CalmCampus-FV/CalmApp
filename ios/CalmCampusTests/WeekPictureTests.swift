@@ -107,7 +107,7 @@ final class WeekPictureTests: XCTestCase {
         XCTAssertNil(daily.first ?? 0)
         XCTAssertEqual(daily.last ?? nil, 9100)
         XCTAssertEqual(picture.windowStart, day(-7))
-        XCTAssertNil(picture.daily[.heartRate], "no bars for a metric that is not shown")
+        XCTAssertNil(picture.daily[.restingHeartRate], "no bars for a metric that is not shown")
     }
 
     func testTodaysPartialDayIsIgnored() {
@@ -145,10 +145,6 @@ final class WeekPictureTests: XCTestCase {
         XCTAssertEqual(HealthFormat.steps(7212, language: .en), "7,210")
         XCTAssertEqual(HealthFormat.steps(7212, language: .nl), "7.210")
         XCTAssertTrue(HealthFormat.steps(7212, language: .fr).hasSuffix("210"))
-        XCTAssertEqual(HealthFormat.distance(kilometres: 5.04, language: .en, region: "BE"), "5.0 km")
-        XCTAssertEqual(HealthFormat.distance(kilometres: 5.04, language: .nl, region: "NL"), "5,0 km")
-        XCTAssertEqual(HealthFormat.distance(kilometres: 8.0467, language: .en, region: "US"), "5.0 mi")
-        XCTAssertEqual(HealthFormat.value(.activeEnergy, 432.4, language: .en), "432 kcal")
         XCTAssertFalse(HealthFormat.steps(7212, language: .fr).contains(","))
     }
 
@@ -160,7 +156,7 @@ final class WeekPictureTests: XCTestCase {
     }
 
     func testEveryMetricIsComparedOnItsOwn() {
-        for metric in HealthMetric.allCases where metric != .stateOfMind {
+        for metric in HealthMetric.allCases where metric.comparison == .ratio {
             let picture = make(days(metric, week: 50, usual: 100))
             XCTAssertEqual(picture.metrics[metric]?.relation, .lower, "\(metric)")
             XCTAssertEqual(picture.metrics.count, 1, "\(metric) leaked into other metrics")
@@ -179,14 +175,16 @@ final class WeekPictureTests: XCTestCase {
         XCTAssertEqual(make(days(.stateOfMind, week: -0.1, usual: 0.1)).metrics[.stateOfMind]?.relation, .lower)
         XCTAssertEqual(make(days(.stateOfMind, week: 0.05, usual: 0)).metrics[.stateOfMind]?.relation, .about)
         XCTAssertEqual(make(days(.stateOfMind, week: -0.2, usual: -0.6)).metrics[.stateOfMind]?.relation, .higher)
-        XCTAssertEqual(WeekPicture.differenceRelation(0.15, 0), .about)
+        XCTAssertEqual(WeekPicture.differenceRelation(0.15, 0, tolerance: 0.15), .about)
     }
 
     func testShownKeepsDisplayOrder() {
         let mixed = (1...28).map {
-            HealthDay(day: day(-$0), values: [.stateOfMind: 0.2, .steps: 8000, .heartRate: 70, .sleep: 7])
+            HealthDay(day: day(-$0), values: [.heartRateVariability: 40, .stateOfMind: 0.2, .steps: 8000,
+                                              .restingHeartRate: 60, .sleepRegularity: 30, .sleep: 7, .daylight: 30])
         }
-        XCTAssertEqual(make(mixed).shown.map(\.metric), [.sleep, .steps, .heartRate, .stateOfMind])
+        XCTAssertEqual(make(mixed).shown.map(\.metric),
+                       [.sleep, .sleepRegularity, .steps, .stateOfMind, .restingHeartRate, .daylight, .heartRateVariability])
     }
 
     func testMoodClasses() {
@@ -198,16 +196,106 @@ final class WeekPictureTests: XCTestCase {
     }
 
     func testFormattingOfTheWiderSet() {
-        XCTAssertEqual(HealthFormat.distance(kilometres: 5.24, language: .en, region: "IE"), "5.2 km")
-        XCTAssertEqual(HealthFormat.distance(kilometres: 5.24, language: .nl, region: "BE"), "5,2 km")
         XCTAssertEqual(HealthFormat.value(.exercise, 31.6, language: .en), "32 min")
-        XCTAssertEqual(HealthFormat.value(.activeEnergy, 436, language: .en), "436 kcal")
         XCTAssertEqual(HealthFormat.value(.restingHeartRate, 58.4, language: .en), "58 beats a minute")
         XCTAssertEqual(HealthFormat.value(.heartRateVariability, 41.7, language: .fr), "42 ms")
-        XCTAssertEqual(HealthFormat.value(.respiratoryRate, 14.2, language: .nl), "14 ademhalingen per minuut")
+        XCTAssertEqual(HealthFormat.value(.sleepRegularity, 37, language: .en), "35 min")
+        XCTAssertEqual(HealthFormat.value(.sleepRegularity, 72, language: .nl), "1 u 10 min")
+        XCTAssertEqual(HealthFormat.value(.sleepRegularity, 1, language: .fr), "0 min")
         XCTAssertEqual(HealthFormat.value(.stateOfMind, 0.5, language: .en), "pleasant")
         for metric in HealthMetric.allCases {
             XCTAssertTrue(S.allCases.contains(HealthFormat.line(metric)))
         }
+    }
+
+    // MARK: Sleep regularity
+
+    private var brussels: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Brussels")!
+        return calendar
+    }
+
+    private func at(_ year: Int, _ month: Int, _ day: Int, _ hour: Int, _ minute: Int = 0) -> Date {
+        brussels.date(from: DateComponents(year: year, month: month, day: day, hour: hour, minute: minute))!
+    }
+
+    private func night(_ year: Int, _ month: Int, _ day: Int) -> Date {
+        brussels.startOfDay(for: at(year, month, day, 12))
+    }
+
+    func testMidpointOfANightAcrossMidnight() throws {
+        let periods = [SleepRegularity.Period(start: at(2026, 11, 9, 23), end: at(2026, 11, 10, 7), source: "watch")]
+        let middles = SleepRegularity.midpoints(periods, calendar: brussels)
+        XCTAssertEqual(try XCTUnwrap(middles[night(2026, 11, 10)]), 180, accuracy: 0.001) // 03:00
+    }
+
+    func testMidpointBeforeMidnightIsNegative() throws {
+        let periods = [SleepRegularity.Period(start: at(2026, 11, 9, 20), end: at(2026, 11, 9, 23), source: "watch")]
+        let middles = SleepRegularity.midpoints(periods, calendar: brussels)
+        XCTAssertEqual(try XCTUnwrap(middles[night(2026, 11, 10)]), -150, accuracy: 0.001) // 21:30 the evening before
+    }
+
+    func testAnAfternoonNapDoesNotMoveTheNight() throws {
+        let periods = [
+            SleepRegularity.Period(start: at(2026, 11, 9, 23), end: at(2026, 11, 10, 7), source: "watch"),
+            SleepRegularity.Period(start: at(2026, 11, 10, 15), end: at(2026, 11, 10, 16), source: "watch"),
+        ]
+        let middles = SleepRegularity.midpoints(periods, calendar: brussels)
+        XCTAssertEqual(middles.count, 1)
+        XCTAssertEqual(try XCTUnwrap(middles[night(2026, 11, 10)]), 180, accuracy: 0.001)
+    }
+
+    func testAWakeUpInTheNightKeepsTheMiddleWeighted() throws {
+        // 23:00 to 03:00 and 04:00 to 06:00: six hours asleep, weighted middle 02:20.
+        let periods = [
+            SleepRegularity.Period(start: at(2026, 11, 9, 23), end: at(2026, 11, 10, 3), source: "watch"),
+            SleepRegularity.Period(start: at(2026, 11, 10, 4), end: at(2026, 11, 10, 6), source: "watch"),
+        ]
+        let middle = try XCTUnwrap(SleepRegularity.midpoints(periods, calendar: brussels)[night(2026, 11, 10)])
+        XCTAssertEqual(middle, 140, accuracy: 0.001)
+    }
+
+    func testOnlyTheSourceWithTheMostSleepCounts() throws {
+        let periods = [
+            SleepRegularity.Period(start: at(2026, 11, 9, 23), end: at(2026, 11, 10, 7), source: "watch"),
+            SleepRegularity.Period(start: at(2026, 11, 10, 5), end: at(2026, 11, 10, 6), source: "phone"),
+        ]
+        let middle = SleepRegularity.midpoints(periods, calendar: brussels)[night(2026, 11, 10)]
+        XCTAssertEqual(try XCTUnwrap(middle), 180, accuracy: 0.001)
+    }
+
+    func testShiftsBetweenNightsAndGaps() {
+        let middles: [Date: Double] = [
+            night(2026, 11, 10): 180,
+            night(2026, 11, 11): 240,
+            night(2026, 11, 12): -30,
+            night(2026, 11, 14): 200, // the night before is missing
+        ]
+        let shifts = SleepRegularity.nightlyShifts(middles, calendar: brussels)
+        XCTAssertEqual(shifts[night(2026, 11, 11)], 60)
+        XCTAssertEqual(shifts[night(2026, 11, 12)], 270)
+        XCTAssertNil(shifts[night(2026, 11, 10)], "no night before: a gap, not zero")
+        XCTAssertNil(shifts[night(2026, 11, 14)], "no night before: a gap, not zero")
+    }
+
+    func testSummerTimeChangeIsNotAShift() throws {
+        // Europe moves the clocks back at 03:00 on 25 October 2026, so the two middles are 25 hours
+        // apart. Same clock times on both nights: no shift.
+        let periods = [
+            SleepRegularity.Period(start: at(2026, 10, 24, 4), end: at(2026, 10, 24, 8), source: "watch"),
+            SleepRegularity.Period(start: at(2026, 10, 25, 4), end: at(2026, 10, 25, 8), source: "watch"),
+        ]
+        let middles = SleepRegularity.midpoints(periods, calendar: brussels)
+        let shifts = SleepRegularity.nightlyShifts(middles, calendar: brussels)
+        XCTAssertEqual(try XCTUnwrap(shifts[night(2026, 10, 25)]), 0, accuracy: 1)
+    }
+
+    func testSleepRegularityComparesByMinutes() {
+        XCTAssertEqual(make(days(.sleepRegularity, week: 50, usual: 35)).metrics[.sleepRegularity]?.relation, .about)
+        XCTAssertEqual(make(days(.sleepRegularity, week: 70, usual: 35)).metrics[.sleepRegularity]?.relation, .higher)
+        XCTAssertEqual(make(days(.sleepRegularity, week: 10, usual: 35)).metrics[.sleepRegularity]?.relation, .lower)
+        XCTAssertEqual(HealthFormat.relation(.higher, for: .sleepRegularity), .healthRegularityHigher)
+        XCTAssertEqual(HealthFormat.relation(.about, for: .sleepRegularity), .healthAbout)
     }
 }

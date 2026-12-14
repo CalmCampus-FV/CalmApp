@@ -35,7 +35,7 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         CFBundleLocalizations: [en, fr, nl]
         # English fallback. The system sheet uses the en, nl and fr InfoPlist.strings in Resources/.
-        NSHealthShareUsageDescription: "CalmCampus reads your sleep, activity, time in daylight, mindful minutes, heart rate, breathing and State of Mind from Apple Health, only on this iPhone, to show how your week is going next to your check-in answers. Nothing leaves your phone. You can say no and still use the app."
+        NSHealthShareUsageDescription: "CalmCampus reads your sleep, activity, time in daylight, mindful minutes, heart rate and State of Mind from Apple Health, only on this iPhone, to show how your week is going next to your check-in answers. Nothing leaves your phone. You can say no and still use the app."
         # Apple refuses uploads with the HealthKit entitlement and no write purpose string (ITMS-90683),
         # even for read only apps. The app never writes: requestAuthorization uses toShare: [].
         NSHealthUpdateUsageDescription: "CalmCampus never writes anything to Apple Health. It only reads, on this iPhone."

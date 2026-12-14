@@ -66,19 +66,12 @@ final class HealthKitSignals: HealthSignalProvider {
     private static let perMinute = HKUnit.count().unitDivided(by: .minute())
     private let quantities: [QuantityRead] = [
         QuantityRead(metric: .steps, type: HKQuantityType(.stepCount), options: .cumulativeSum, unit: .count()),
-        QuantityRead(metric: .distance, type: HKQuantityType(.distanceWalkingRunning), options: .cumulativeSum,
-                     unit: .meterUnit(with: .kilo)),
         QuantityRead(metric: .exercise, type: HKQuantityType(.appleExerciseTime), options: .cumulativeSum, unit: .minute()),
-        QuantityRead(metric: .activeEnergy, type: HKQuantityType(.activeEnergyBurned), options: .cumulativeSum,
-                     unit: .kilocalorie()),
         QuantityRead(metric: .daylight, type: HKQuantityType(.timeInDaylight), options: .cumulativeSum, unit: .minute()),
-        QuantityRead(metric: .heartRate, type: HKQuantityType(.heartRate), options: .discreteAverage, unit: perMinute),
         QuantityRead(metric: .restingHeartRate, type: HKQuantityType(.restingHeartRate), options: .discreteAverage,
                      unit: perMinute),
         QuantityRead(metric: .heartRateVariability, type: HKQuantityType(.heartRateVariabilitySDNN),
                      options: .discreteAverage, unit: .secondUnit(with: .milli)),
-        QuantityRead(metric: .respiratoryRate, type: HKQuantityType(.respiratoryRate), options: .discreteAverage,
-                     unit: perMinute),
     ]
 
     private var readTypes: Set<HKObjectType> {
@@ -130,10 +123,18 @@ final class HealthKitSignals: HealthSignalProvider {
 
         // Sleep: a night that ends this morning belongs to today and is left out with it.
         let asleep = Set(HKCategoryValueSleepAnalysis.allAsleepValues.map(\.rawValue))
-        let sleepSegments = await categorySegments(sleep, range: range) { asleep.contains($0.value) }
+        let asleepSegments = await categorySegments(sleep, range: range) { asleep.contains($0.value) }
+        let sleepSegments = asleepSegments
             .map { SleepSegment(day: calendar.startOfDay(for: $0.endDate), source: $0.source, hours: $0.hours) }
         for (day, hours) in SleepSegment.nightlyTotals(sleepSegments) where byDay[day] != nil {
             byDay[day]?.asleepHours = hours
+        }
+
+        // How regular sleep was: from the same asleep samples, nothing new is read.
+        let periods = asleepSegments.map { SleepRegularity.Period(start: $0.startDate, end: $0.endDate, source: $0.source) }
+        let shifts = SleepRegularity.nightlyShifts(SleepRegularity.midpoints(periods, calendar: calendar), calendar: calendar)
+        for (day, minutes) in shifts where byDay[day] != nil {
+            byDay[day]?.values[.sleepRegularity] = minutes
         }
 
         // Mindful minutes, counted on the day a session started, without double counting sources.
