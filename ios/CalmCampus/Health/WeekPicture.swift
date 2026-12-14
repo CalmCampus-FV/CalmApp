@@ -2,6 +2,10 @@ import Foundation
 
 /// The past 7 days of each Apple Health value next to the person's own usual. Pure and testable.
 /// It only describes numbers; it never feeds into the check-in result.
+///
+/// "This week" is the daily average of the 7 full days ending yesterday, the same figure Apple
+/// Health shows as the average in its week view. "Usual" is the daily average of the 21 days
+/// before. Days without a value are left out of both, never counted as zero.
 struct WeekPicture: Equatable {
     enum Relation: Equatable { case lower, about, higher }
 
@@ -12,6 +16,11 @@ struct WeekPicture: Equatable {
     }
 
     var metrics: [HealthMetric: Metric] = [:]
+    /// Each shown metric's value per day of the window, oldest first: 7 entries, nil for a day
+    /// without data.
+    var daily: [HealthMetric: [Double?]] = [:]
+    /// The first day of the window; the window ends yesterday.
+    var windowStart: Date?
 
     init(metrics: [HealthMetric: Metric] = [:]) { self.metrics = metrics }
 
@@ -56,11 +65,16 @@ struct WeekPicture: Equatable {
         }
         let window = byDay.filter { $0.key >= windowStart && $0.key < today }.map(\.value)
         let usual = byDay.filter { $0.key >= usualStart && $0.key < windowStart }.map(\.value)
+        let windowDays = (0..<windowDays).compactMap { calendar.date(byAdding: .day, value: $0, to: windowStart) }
 
         var picture = WeekPicture()
+        picture.windowStart = windowStart
         for kind in HealthMetric.allCases {
-            picture.metrics[kind] = metric(window.compactMap { $0.values[kind] },
-                                           usual.compactMap { $0.values[kind] }, comparison: kind.comparison)
+            guard let value = metric(window.compactMap { $0.values[kind] },
+                                     usual.compactMap { $0.values[kind] }, comparison: kind.comparison)
+            else { continue }
+            picture.metrics[kind] = value
+            picture.daily[kind] = windowDays.map { byDay[$0]?.values[kind] }
         }
         return picture
     }
@@ -68,8 +82,8 @@ struct WeekPicture: Equatable {
     /// Missing days are simply absent from these arrays: they are never counted as zero.
     static func metric(_ week: [Double], _ usualValues: [Double],
                        comparison: HealthMetric.Comparison = .ratio) -> Metric? {
-        guard week.count >= minimumWindowDays, let thisWeek = median(week) else { return nil }
-        guard usualValues.count >= minimumUsualDays, let usual = median(usualValues) else {
+        guard week.count >= minimumWindowDays, let thisWeek = mean(week) else { return nil }
+        guard usualValues.count >= minimumUsualDays, let usual = mean(usualValues) else {
             return Metric(thisWeek: thisWeek, usual: nil, relation: nil)
         }
         let relation = switch comparison {
@@ -96,11 +110,8 @@ struct WeekPicture: Equatable {
         return .about
     }
 
-    /// The median, so one very long walk or one short night does not distort the picture.
-    static func median(_ values: [Double]) -> Double? {
-        guard !values.isEmpty else { return nil }
-        let sorted = values.sorted()
-        let mid = sorted.count / 2
-        return sorted.count.isMultiple(of: 2) ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid]
+    /// The daily average over the days that have a value.
+    static func mean(_ values: [Double]) -> Double? {
+        values.isEmpty ? nil : values.reduce(0, +) / Double(values.count)
     }
 }

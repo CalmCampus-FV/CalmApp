@@ -53,6 +53,17 @@ struct ResultView: View {
                 .buttonStyle(.ccPrimary)
             }
 
+            if summary.level == .care {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(settings.text(.careLineHeading)).font(.ccTitle3).accessibilityAddTraits(.isHeader)
+                    if let line = settings.country?.lines.first {
+                        HelpLineCard(line: line)
+                    } else {
+                        OtherCountryCard()
+                    }
+                }
+            }
+
             Label(settings.text(.saved), systemImage: "iphone")
                 .font(.footnote)
                 .foregroundStyle(Color.ccMuted)

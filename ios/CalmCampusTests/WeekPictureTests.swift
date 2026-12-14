@@ -45,7 +45,9 @@ final class WeekPictureTests: XCTestCase {
     }
 
     func testEmptyInputGivesNothing() {
-        XCTAssertEqual(make([]), WeekPicture(sleep: nil, steps: nil))
+        let picture = make([])
+        XCTAssertTrue(picture.metrics.isEmpty)
+        XCTAssertTrue(picture.daily.isEmpty)
     }
 
     func testFewerThanFourDaysInTheWeekHidesThatMetric() {
@@ -84,11 +86,28 @@ final class WeekPictureTests: XCTestCase {
         XCTAssertEqual(make(sparse).steps?.thisWeek, 8000)
     }
 
-    func testMedianIgnoresOneLongWalk() {
+    func testWeekIsTheDailyAverageLikeAppleHealth() {
         var days = HealthFixtures.days(week: nil, 8000, usual: nil, 8000)
-        days[0].steps = 40000
-        XCTAssertEqual(make(days).steps?.thisWeek, 8000)
+        days[0].steps = 15000 // yesterday
+        days[1].steps = 1000
+        let picture = make(days)
+        XCTAssertEqual(picture.steps?.thisWeek, 8000)
+        days[0].steps = 22000
+        XCTAssertEqual(try XCTUnwrap(make(days).steps?.thisWeek), 9000, accuracy: 0.001)
         XCTAssertEqual(make(days).steps?.relation, .about)
+    }
+
+    func testDailyValuesAreKeptOldestFirstWithGaps() {
+        var days = HealthFixtures.days(week: nil, 8000, usual: nil, 8000)
+        days[0].steps = 9100 // yesterday
+        days[6].steps = nil  // seven days ago
+        let picture = make(days)
+        let daily = picture.daily[.steps] ?? []
+        XCTAssertEqual(daily.count, 7)
+        XCTAssertNil(daily.first ?? 0)
+        XCTAssertEqual(daily.last ?? nil, 9100)
+        XCTAssertEqual(picture.windowStart, day(-7))
+        XCTAssertNil(picture.daily[.heartRate], "no bars for a metric that is not shown")
     }
 
     func testTodaysPartialDayIsIgnored() {
@@ -122,10 +141,14 @@ final class WeekPictureTests: XCTestCase {
     func testFormatting() {
         XCTAssertEqual(HealthFormat.sleep(hours: 6 + 40.0 / 60, language: .en), "6 h 40 min")
         XCTAssertEqual(HealthFormat.sleep(hours: 7.02, language: .nl), "7 u 00 min")
-        XCTAssertEqual(HealthFormat.sleep(hours: 7 + 10.0 / 60, language: .fr), "7 h 10 min")
-        XCTAssertEqual(HealthFormat.steps(7212, language: .en), "7,200")
-        XCTAssertEqual(HealthFormat.steps(7212, language: .nl), "7.200")
-        XCTAssertTrue(HealthFormat.steps(7212, language: .fr).hasSuffix("200"))
+        XCTAssertEqual(HealthFormat.sleep(hours: 7 + 47.0 / 60, language: .fr), "7 h 45 min")
+        XCTAssertEqual(HealthFormat.steps(7212, language: .en), "7,210")
+        XCTAssertEqual(HealthFormat.steps(7212, language: .nl), "7.210")
+        XCTAssertTrue(HealthFormat.steps(7212, language: .fr).hasSuffix("210"))
+        XCTAssertEqual(HealthFormat.distance(kilometres: 5.04, language: .en, region: "BE"), "5.0 km")
+        XCTAssertEqual(HealthFormat.distance(kilometres: 5.04, language: .nl, region: "NL"), "5,0 km")
+        XCTAssertEqual(HealthFormat.distance(kilometres: 8.0467, language: .en, region: "US"), "5.0 mi")
+        XCTAssertEqual(HealthFormat.value(.activeEnergy, 432.4, language: .en), "432 kcal")
         XCTAssertFalse(HealthFormat.steps(7212, language: .fr).contains(","))
     }
 
@@ -175,10 +198,10 @@ final class WeekPictureTests: XCTestCase {
     }
 
     func testFormattingOfTheWiderSet() {
-        XCTAssertEqual(HealthFormat.value(.distance, 5.24, language: .en), "5.2 km")
-        XCTAssertEqual(HealthFormat.value(.distance, 5.24, language: .nl), "5,2 km")
+        XCTAssertEqual(HealthFormat.distance(kilometres: 5.24, language: .en, region: "IE"), "5.2 km")
+        XCTAssertEqual(HealthFormat.distance(kilometres: 5.24, language: .nl, region: "BE"), "5,2 km")
         XCTAssertEqual(HealthFormat.value(.exercise, 31.6, language: .en), "32 min")
-        XCTAssertEqual(HealthFormat.value(.activeEnergy, 436, language: .en), "440 kcal")
+        XCTAssertEqual(HealthFormat.value(.activeEnergy, 436, language: .en), "436 kcal")
         XCTAssertEqual(HealthFormat.value(.restingHeartRate, 58.4, language: .en), "58 beats a minute")
         XCTAssertEqual(HealthFormat.value(.heartRateVariability, 41.7, language: .fr), "42 ms")
         XCTAssertEqual(HealthFormat.value(.respiratoryRate, 14.2, language: .nl), "14 ademhalingen per minuut")

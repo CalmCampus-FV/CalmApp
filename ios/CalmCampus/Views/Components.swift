@@ -81,3 +81,19 @@ struct LanguagePicker: View {
         }
     }
 }
+
+/// The country for the emergency number and helplines. Starts from the iPhone's region.
+struct CountryPicker: View {
+    @Environment(AppSettings.self) private var settings
+
+    var body: some View {
+        @Bindable var settings = settings
+        let language = settings.language
+        Picker(settings.text(.countryHeading), selection: $settings.countrySelection) {
+            ForEach(Countries.sorted(for: language)) { item in
+                Text(item.name(language)).tag(item.code)
+            }
+            Text(settings.text(.countryOther)).tag(Countries.otherCode)
+        }
+    }
+}

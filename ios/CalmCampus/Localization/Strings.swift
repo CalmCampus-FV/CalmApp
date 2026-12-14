@@ -20,7 +20,9 @@ enum S: String, CaseIterable {
     case carePill, careTitle, careBody
     case historyTitle, historyEmpty, historyWeekOf, historyOpen, historySkipped
     case supportScreenTitle, supportLead, institutionHeading, institutionHelp, institutionNone
-    case institutionOther, institutionOtherAdvice, institutionServices, nationalHeading, emergencyIntro
+    case institutionOther, institutionOtherAdvice, institutionServices, emergencyIntro, emergencyIntroOther
+    case countryHeading, countryHelp, countryOther, countryOtherBody, findHelpline, helplinesHeading
+    case lineCrisis, lineListening, lineAlways, lineFree, lineCallOrText, lineLanguage, careLineHeading
     case call, website, email, emailNote
     case aboutTitle, aboutIntro, aboutCredit, languageHeading, languageDevice
     case reminderHeading, reminderBody, reminderToggle, reminderDenied, notificationTitle, notificationBody
@@ -39,7 +41,8 @@ enum S: String, CaseIterable {
     case healthMood1, healthMood2, healthMood3, healthMood4, healthMood5, healthMood6, healthMood7
     case healthNameSleep, healthNameSteps, healthNameDistance, healthNameExercise, healthNameEnergy, healthNameDaylight
     case healthNameMindful, healthNameHeartRate, healthNameResting, healthNameVariability, healthNameRespiratory, healthNameMood
-    case healthPerNight, healthPerDay, healthPerSession, healthOnAverage
+    case healthPerNight, healthPerDay, healthPerSession, healthOnAverage, healthMiles, healthWeekRange, healthShownOnCheckin
+    case languageAndCountryHeading
 
     func text(_ language: AppLanguage) -> String { Self.table[self]!.resolve(language) }
 
@@ -181,10 +184,32 @@ enum S: String, CaseIterable {
                                    "De studentendienst van je eigen instelling kan je zeggen bij wie je terechtkunt. De nummers hieronder zijn er voor iedereen in België.",
                                    "Le service aux étudiant·es de ton établissement peut te dire à qui t'adresser. Les numéros ci-dessous sont ouverts à tous en Belgique."),
         .institutionServices: t("Student services", "Studentendiensten", "Services aux étudiant·es"),
-        .nationalHeading: t("Anyone in Belgium", "Voor iedereen in België", "Pour tous en Belgique"),
-        .emergencyIntro: t("If you or someone else is in danger or needs help right now, call 112.",
-                           "Ben jij of iemand anders in gevaar, of is er nu meteen hulp nodig? Bel 112.",
-                           "Si toi ou quelqu'un d'autre est en danger ou a besoin d'aide tout de suite, appelle le 112."),
+        .emergencyIntro: t("If you or someone else is in danger or needs help right now, call %@.",
+                           "Ben jij of iemand anders in gevaar, of is er nu meteen hulp nodig? Bel %@.",
+                           "Si toi ou quelqu'un d'autre est en danger ou a besoin d'aide tout de suite, appelle le %@."),
+        .emergencyIntroOther: t("If you or someone else is in danger or needs help right now, call your local emergency number.",
+                                "Ben jij of iemand anders in gevaar, of is er nu meteen hulp nodig? Bel het lokale noodnummer.",
+                                "Si toi ou quelqu'un d'autre est en danger ou a besoin d'aide tout de suite, appelle le numéro d'urgence local."),
+        .countryHeading: t("Your country", "Je land", "Ton pays"),
+        .countryHelp: t("Sets the emergency number and the helplines on this screen. It starts from your iPhone's region and is kept on this phone only.",
+                        "Bepaalt het noodnummer en de hulplijnen op dit scherm. Standaard is dat de regio van je iPhone, en de keuze blijft alleen op deze telefoon.",
+                        "Définit le numéro d'urgence et les lignes d'aide de cet écran. Par défaut, c'est la région de ton iPhone, et le choix reste uniquement sur ce téléphone."),
+        .countryOther: t("Another country", "Een ander land", "Un autre pays"),
+        .countryOtherBody: t("CalmCampus does not list numbers for this country yet. Find A Helpline is a free directory of helplines in many countries, where you can look up yours.",
+                             "CalmCampus heeft nog geen nummers voor dit land. Find A Helpline is een gratis overzicht van hulplijnen in veel landen, waar je die van jouw land kunt opzoeken.",
+                             "CalmCampus n'a pas encore de numéros pour ce pays. Find A Helpline est un annuaire gratuit de lignes d'aide dans de nombreux pays, où tu peux chercher celle de ton pays."),
+        .findHelpline: t("Open Find A Helpline", "Open Find A Helpline", "Ouvrir Find A Helpline"),
+        .helplinesHeading: t("Helplines", "Hulplijnen", "Lignes d'aide"),
+        .lineCrisis: t("For when things feel like too much, including thoughts of suicide, or when you worry about someone.",
+                       "Voor als het te veel wordt, ook bij gedachten aan zelfdoding, of als je je zorgen maakt om iemand.",
+                       "Quand tout devient trop lourd, y compris en cas de pensées suicidaires, ou si tu t'inquiètes pour quelqu'un."),
+        .lineListening: t("Someone to talk to, about anything.", "Iemand om mee te praten, over alles.", "Quelqu'un à qui parler, de tout."),
+        .lineAlways: t("Open 24/7", "Dag en nacht open", "Ouvert 24h/24, 7j/7"),
+        .lineFree: t("Free", "Gratis", "Gratuit"),
+        .lineCallOrText: t("Call or text", "Bellen of sms'en", "Appel ou SMS"),
+        .lineLanguage: t("In %@", "In het %@", "En %@"),
+        .careLineHeading: t("If you would like to talk to someone today", "Als je vandaag met iemand wilt praten",
+                            "Si tu as envie de parler à quelqu'un aujourd'hui"),
         .call: t("Call", "Bel", "Appeler"),
         .website: t("Open website", "Open website", "Ouvrir le site web"),
         .email: t("Send an email", "Stuur een e-mail", "Envoyer un e-mail"),
@@ -247,7 +272,7 @@ enum S: String, CaseIterable {
                             "Si tu le choisis, CalmCampus montre ton sommeil, ton activité, ton temps à la lumière du jour, tes minutes de pleine conscience, ton rythme cardiaque, ta respiration et ton état d'esprit, depuis l'app Santé, à côté de ta semaine habituelle. Il les lit seulement, sur cet iPhone, et rien n'est envoyé nulle part."),
         .healthScreenTime: t("Screen time is planned.", "Schermtijd is gepland.", "Le temps d'écran est prévu."),
         .healthConnect: t("Connect Apple Health (optional)", "Koppel de Gezondheid-app (optioneel)", "Connecter l'app Santé (facultatif)"),
-        .healthHide: t("Hide Apple Health from this screen", "Verberg de Gezondheid-app op dit scherm", "Masquer l'app Santé sur cet écran"),
+        .healthHide: t("Stop showing Apple Health", "Gezondheid-app niet meer tonen", "Ne plus afficher l'app Santé"),
         .healthAccessNote: t("You can change or switch off access at any time in the Health app or in Settings, Privacy and Security, Health.",
                              "Je kunt de toegang altijd wijzigen of uitzetten in de Gezondheid-app of in Instellingen, Privacy en beveiliging, Gezondheid.",
                              "Tu peux modifier ou couper l'accès à tout moment dans l'app Santé ou dans Réglages, Confidentialité et sécurité, Santé."),
@@ -315,6 +340,12 @@ enum S: String, CaseIterable {
         .healthPerDay: t("a day", "per dag", "par jour"),
         .healthPerSession: t("on days with a session", "op dagen met een sessie", "les jours avec une séance"),
         .healthOnAverage: t("on average", "gemiddeld", "en moyenne"),
+        .healthShownOnCheckin: t("Connected. Your past 7 days are on the Check-in tab.",
+                                 "Gekoppeld. Je voorbije 7 dagen staan op het tabblad Check-in.",
+                                 "Connectée. Tes 7 derniers jours sont dans l'onglet Bilan."),
+        .languageAndCountryHeading: t("Language and country", "Taal en land", "Langue et pays"),
+        .healthMiles: t("%@ mi", "%@ mijl", "%@ mi"),
+        .healthWeekRange: t("Daily averages from %@ to %@", "Daggemiddelden van %@ tot %@", "Moyennes par jour du %@ au %@"),
     ]
 }
 
