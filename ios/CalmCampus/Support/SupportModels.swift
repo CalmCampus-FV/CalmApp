@@ -46,11 +46,26 @@ struct Institution: Identifiable, Equatable {
     /// Result level id ("notice", "support", "care") to the service id that fits it best.
     let serviceForLevel: [String: String]
     let campusLines: [EmergencyLine]
+    /// ISO region code of the country the institution is in.
+    var country = "BE"
 }
 
 extension SupportData {
+    /// Every institution the app knows, in every country.
+    static var institutions: [Institution] { belgium + abroad }
+
     static func institution(id: String?) -> Institution? {
         guard let id else { return nil }
         return institutions.first { $0.id == id }
+    }
+
+    /// The institutions offered in one country, sorted by name in the app language.
+    static func institutions(in country: String?, language: AppLanguage) -> [Institution] {
+        institutions.filter { $0.country == country }
+            .sorted { $0.name.resolve(language).localizedStandardCompare($1.name.resolve(language)) == .orderedAscending }
+    }
+
+    static func hasInstitutions(in country: String?) -> Bool {
+        institutions.contains { $0.country == country }
     }
 }

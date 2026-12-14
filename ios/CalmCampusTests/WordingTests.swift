@@ -30,6 +30,9 @@ final class WordingTests: XCTestCase {
             for line in institution.campusLines { add(line.id + ".label", line.label); add(line.id + ".detail", line.detail) }
         }
         for country in Countries.all {
+            for service in SupportData.nationalServices(in: country.code) {
+                add(service.id + ".name", service.name); add(service.id + ".purpose", service.purpose)
+            }
             for line in country.lines { add(line.id + ".hours", line.hours) }
         }
         return result

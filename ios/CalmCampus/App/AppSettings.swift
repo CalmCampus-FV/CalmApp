@@ -70,8 +70,22 @@ final class AppSettings {
         set { countryOverride = newValue }
     }
 
-    /// Belgian institutions are only offered while the country is Belgium.
-    var showsInstitutions: Bool { country?.code == SupportData.institutionCountry }
+    /// Institutions are offered for the countries the app lists them for.
+    var showsInstitutions: Bool { SupportData.hasInstitutions(in: country?.code) }
+
+    /// The chosen institution, while it is in the chosen country. A choice made for another
+    /// country is kept, so switching back brings it back.
+    var institution: Institution? {
+        guard let found = SupportData.institution(id: institutionID), found.country == country?.code else { return nil }
+        return found
+    }
+
+    /// The helpline to offer first: the first one in the app language, else the country's first.
+    var firstHelpLine: HelpLine? {
+        guard let lines = country?.lines else { return nil }
+        let code = language.rawValue
+        return lines.first { $0.languages.isEmpty || $0.languages.contains(code) } ?? lines.first
+    }
 
     func text(_ key: S) -> String { key.text(language) }
     func text(_ key: S, _ args: CVarArg...) -> String {

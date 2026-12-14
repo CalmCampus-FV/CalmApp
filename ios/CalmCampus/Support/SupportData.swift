@@ -3,14 +3,12 @@ import Foundation
 // Generated once from CalmWeb docs/quivr/config/universities/quivr.json (verified dates are in the source).
 // Text there exists in Dutch and English only; French falls back to English for these service details.
 // Re-check every number and link before each release.
-// These are Belgian institutions: the Support tab offers them only when the country is Belgium.
-// National emergency numbers and helplines live in Countries.swift.
+// These are the Flemish institutions. French-speaking Belgian universities and those in other
+// countries live in InstitutionsAbroad.swift. The Support tab offers the institutions of the
+// chosen country. National emergency numbers and helplines live in Countries.swift.
 
 enum SupportData {
-    /// The country whose institutions are listed here.
-    static let institutionCountry = "BE"
-
-    static let institutions: [Institution] = [
+    static let belgium: [Institution] = [
         Institution(
             id: "kuleuven",
             name: LocalizedText(en: "KU Leuven", nl: "KU Leuven"),
@@ -165,16 +163,6 @@ enum SupportData {
             serviceForLevel: ["notice": "psychologist", "support": "psychologist", "care": "psychologist"],
             campusLines: [
                 EmergencyLine(id: "campus", number: "011 26 88 88", tel: "011268888", label: LocalizedText(en: "Fire or accident on a UHasselt campus", nl: "Brand of ongeval op de campus van UHasselt"), detail: LocalizedText(en: "From a mobile phone. From a campus landline: 8888.", nl: "Vanaf een gsm. Vanaf een vast toestel op de campus: 8888.")),
-            ]),
-        Institution(
-            id: "other",
-            name: LocalizedText(en: "Other institution", nl: "Andere instelling"),
-            hint: LocalizedText(en: "Only the national numbers and general advice", nl: "Alleen de nationale nummers en algemeen advies"),
-            advice: LocalizedText(en: "Your institution's student services can tell you who to talk to. The numbers below are open to everyone in Belgium.", nl: "De studentendienst van je eigen instelling (vaak studentenvoorzieningen of Stuvo genoemd) kan je zeggen bij wie je terechtkunt. De nummers hieronder zijn er voor iedereen in België."),
-            services: [
-            ],
-            serviceForLevel: [:],
-            campusLines: [
             ]),
     ]
 }

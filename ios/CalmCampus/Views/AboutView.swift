@@ -94,9 +94,20 @@ struct AboutView: View {
             .ccForm()
             .disclaimerFooter()
             .navigationTitle(settings.text(.aboutTitle))
-            .confirmationDialog(settings.text(.deleteConfirm), isPresented: $confirmDelete, titleVisibility: .visible) {
+            // An alert, centred on screen: a confirmation dialog shows as a small popover
+            // pinned to the top of the screen on recent iOS versions.
+            .alert(settings.text(.deleteConfirm), isPresented: $confirmDelete) {
                 Button(settings.text(.deleteYes), role: .destructive, action: deleteEverything)
                 Button(settings.text(.deleteCancel), role: .cancel) {}
+            } message: {
+                Text(settings.text(.deleteBody))
+            }
+            .task {
+                // The reminder can be turned off in iOS Settings: say so instead of showing it on.
+                if settings.reminderEnabled, !(await ReminderScheduler.isAuthorized()) {
+                    settings.reminderEnabled = false
+                    reminderDenied = true
+                }
             }
         }
     }

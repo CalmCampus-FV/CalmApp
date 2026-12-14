@@ -7,6 +7,13 @@ struct ResultView: View {
 
     @Environment(AppSettings.self) private var settings
 
+    /// The chosen institution's service that fits this result best.
+    private var institutionService: SupportService? {
+        guard let institution = settings.institution else { return nil }
+        let id = institution.serviceForLevel[summary.level.rawValue]
+        return institution.services.first { $0.id == id } ?? institution.services.first
+    }
+
     var body: some View {
         Screen(spacing: 20) {
             Spacer(minLength: 0).frame(height: 4)
@@ -53,10 +60,17 @@ struct ResultView: View {
                 .buttonStyle(.ccPrimary)
             }
 
+            if summary.level != .steady, !summary.skippedEverything, let service = institutionService {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(settings.text(.resultInstitutionHeading)).font(.ccTitle3).accessibilityAddTraits(.isHeader)
+                    ServiceCard(service: service)
+                }
+            }
+
             if summary.level == .care {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(settings.text(.careLineHeading)).font(.ccTitle3).accessibilityAddTraits(.isHeader)
-                    if let line = settings.country?.lines.first {
+                    if let line = settings.firstHelpLine {
                         HelpLineCard(line: line)
                     } else {
                         OtherCountryCard()
