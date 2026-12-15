@@ -8,14 +8,9 @@ struct ResultView: View {
 
     @Environment(AppSettings.self) private var settings
     /// What the person marked as shaping this week. Shown only; never part of the result.
+    /// A plain query, filtered below: a query built in `init` from the summary made SwiftUI
+    /// rebuild this screen without end when it was pushed from the home screen (build 8 hang).
     @Query private var tagRows: [WeeklyTag]
-
-    init(summary: WeekSummary, openSupport: @escaping () -> Void) {
-        self.summary = summary
-        self.openSupport = openSupport
-        let week = summary.weekStart
-        _tagRows = Query(filter: #Predicate<WeeklyTag> { $0.weekStart == week })
-    }
 
     private var tags: [WeekTag] { WeeklyTag.tags(tagRows, week: summary.weekStart) }
 

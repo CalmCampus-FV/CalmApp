@@ -34,6 +34,9 @@ struct CheckinHomeView: View {
                 }
             }
         }
+#if DEBUG
+        .task { if DebugScreens.openResult, thisWeek != nil { showResult = true } }
+#endif
         .fullScreenCover(isPresented: $asking, onDismiss: {
             // Show the result once the cover is gone, so the push is not lost.
             if finished { finished = false; showResult = true }
