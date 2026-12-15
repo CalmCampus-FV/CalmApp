@@ -58,10 +58,6 @@ struct SupportView: View {
                     SectionTitle(text: settings.text(.helplinesHeading))
                 }
 
-                if Product.current == .teams {
-                    CompanySupportSection()
-                }
-
                 if settings.showsInstitutions {
                     Section {
                         Card {
@@ -202,7 +198,7 @@ struct HelpLineCard: View {
     }
 }
 
-struct SectionTitle: View {
+private struct SectionTitle: View {
     let text: String
     var body: some View {
         Text(text).font(.ccTitle3).accessibilityAddTraits(.isHeader).padding(.bottom, -8)
@@ -243,7 +239,7 @@ struct ServiceCard: View {
     }
 }
 
-struct LineCard: View {
+private struct LineCard: View {
     let line: EmergencyLine
     @Environment(AppSettings.self) private var settings
 

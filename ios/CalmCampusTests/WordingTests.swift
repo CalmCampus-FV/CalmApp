@@ -7,10 +7,7 @@ final class WordingTests: XCTestCase {
     private var strings: [(label: String, text: String)] {
         var result: [(String, String)] = []
         for key in S.allCases where key != .disclaimer {
-            for language in AppLanguage.allCases {
-                result.append(("\(key).\(language)", key.text(language, product: .campus)))
-                result.append(("teams.\(key).\(language)", key.text(language, product: .teams)))
-            }
+            for language in AppLanguage.allCases { result.append(("\(key).\(language)", key.text(language))) }
         }
         result += supportTexts
         return result
@@ -22,7 +19,7 @@ final class WordingTests: XCTestCase {
             guard let t else { return }
             for (i, value) in t.allValues.enumerated() { result.append(("\(label)#\(i)", value)) }
         }
-        for institution in SupportData.institutions + Companies.all.map(\.support) {
+        for institution in SupportData.institutions {
             add(institution.id + ".name", institution.name)
             add(institution.id + ".hint", institution.hint)
             add(institution.id + ".advice", institution.advice)
@@ -75,14 +72,10 @@ final class WordingTests: XCTestCase {
 
     func testEveryStringExistsInAllThreeLanguages() {
         for key in S.allCases {
-            // Shared texts, or texts only CalmTeams shows; never both.
-            XCTAssertFalse(S.table[key] != nil && S.companyTable[key] != nil, "\(key) is in two tables")
-            for entry in [S.table[key] ?? S.companyTable[key], S.teamsTable[key]] {
-                guard let entry else { continue }
-                XCTAssertFalse(entry.en.isEmpty); XCTAssertFalse(entry.nl.isEmpty)
-                XCTAssertFalse(entry.fr?.isEmpty ?? true, "\(key) has no French")
-            }
-            XCTAssertNotNil(S.table[key] ?? S.companyTable[key], "missing \(key)")
+            let entry = S.table[key]
+            XCTAssertNotNil(entry, "missing \(key)")
+            XCTAssertFalse(entry?.en.isEmpty ?? true); XCTAssertFalse(entry?.nl.isEmpty ?? true)
+            XCTAssertFalse(entry?.fr?.isEmpty ?? true, "\(key) has no French")
         }
     }
 
