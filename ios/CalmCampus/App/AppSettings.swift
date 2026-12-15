@@ -11,7 +11,9 @@ final class AppSettings {
         static let welcomeSeen = "settings.welcomeSeen"
         static let reminder = "settings.reminder"
         static let health = "settings.health"
-        static let all = [language, institution, country, welcomeSeen, reminder, health]
+        /// CalmTeams only: the company code the person entered.
+        static let company = "settings.company"
+        static let all = [language, institution, country, welcomeSeen, reminder, health, company]
     }
 
     private let defaults: UserDefaults
@@ -40,6 +42,11 @@ final class AppSettings {
     var healthConnected: Bool {
         didSet { defaults.set(healthConnected, forKey: Key.health) }
     }
+    /// CalmTeams only: the code of the person's company, as entered. It only chooses which
+    /// support the app shows; it is never sent anywhere.
+    var companyCode: String? {
+        didSet { defaults.set(companyCode, forKey: Key.company) }
+    }
 
     init(defaults: UserDefaults = .standard,
          deviceLanguage: @escaping () -> AppLanguage = { AppLanguage.fromDevice() },
@@ -53,6 +60,7 @@ final class AppSettings {
         welcomeSeen = defaults.bool(forKey: Key.welcomeSeen)
         reminderEnabled = defaults.bool(forKey: Key.reminder)
         healthConnected = defaults.bool(forKey: Key.health)
+        companyCode = defaults.string(forKey: Key.company)
     }
 
     var language: AppLanguage { languageOverride ?? deviceLanguage() }
@@ -70,12 +78,18 @@ final class AppSettings {
         set { countryOverride = newValue }
     }
 
-    /// Institutions are offered for the countries the app lists them for.
-    var showsInstitutions: Bool { SupportData.hasInstitutions(in: country?.code) }
+    /// Institutions are offered for the countries the app lists them for. CalmTeams offers the
+    /// person's company instead.
+    var showsInstitutions: Bool { Product.current == .campus && SupportData.hasInstitutions(in: country?.code) }
+
+    /// CalmTeams: the company of the entered code, if the app knows it.
+    var company: Company? { Companies.company(code: companyCode) }
 
     /// The chosen institution, while it is in the chosen country. A choice made for another
-    /// country is kept, so switching back brings it back.
+    /// country is kept, so switching back brings it back. In CalmTeams, the company's support,
+    /// in any country.
     var institution: Institution? {
+        if Product.current == .teams { return company?.support }
         guard let found = SupportData.institution(id: institutionID), found.country == country?.code else { return nil }
         return found
     }
@@ -101,6 +115,7 @@ final class AppSettings {
         countryOverride = nil
         reminderEnabled = false
         healthConnected = false
+        companyCode = nil
         Key.all.forEach(defaults.removeObject(forKey:))
         defaults.set(welcomeSeen, forKey: Key.welcomeSeen)
     }
