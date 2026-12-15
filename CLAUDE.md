@@ -24,7 +24,7 @@ The first public App Store / TestFlight version is a weekly check-in students ca
 
 ## CalmTeams by CalmCampus
 
-The same app for people at work, as a second target (`CalmTeams` in `ios/project.yml`) built from the same sources with the `CALMTEAMS` flag. `App/Product.swift` says which app is running. Its own bundle id (`app.calmcampus.teams`), name, build number (`TEAMS_PROJECT_VERSION`) and Health permission texts (`ios/CalmTeams/Resources`).
+The same app for people at work, as a second target (`CalmTeams` in `ios/project.yml`) built from the same sources with the `CALMTEAMS` flag. `App/Product.swift` says which app is running. Its own bundle id (`app.calmcampus.teams`), name, build number (`TEAMS_PROJECT_VERSION`), Health permission texts and icon (`ios/CalmTeams/Resources`; the icon is drawn in `design/brand/logo/calmteams`: two rings sharing a tangent on the right and a terracotta dot, on ink).
 
 - The first screen asks for a company code (never a list of companies, so there is no public customer list and nobody lands on a company's support by picking a name). "I don't have a code" goes on with the national helplines only. The code can be entered, changed or removed later in Support and About.
 - `Support/Companies.swift`: a company is a code plus an `Institution` (services, the service for each result, local lines), shown in Support and on the result screen. `Companies.listed` stays empty until a company agrees in writing, and its contacts are only those it gives. Debug builds add an example company (code EXAMPLE) with no contacts.
