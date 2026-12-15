@@ -8,8 +8,9 @@ CalmCampus-FV/CalmCampus was merged into CalmApp under `archive/` on 15 December
 - Tags: `archive/flutter-final` (the Flutter demo for the KU Leuven KICK Challenge), `archive/Version-0.1.1`, `archive/v0.2.0`.
 - Branches: `archive/<name>` for all seven, and `archive/pull/<number>` for the commits of each pull request.
 - Pull requests: [pull-requests/](pull-requests/README.md). Releases: [releases.md](releases.md), and recreated as CalmApp releases.
-- Issue #5 "Claude setup test" was transferred to CalmApp, with its comment.
+- Issue #5 "Claude setup test" was transferred to CalmApp as issue #34, with its comment.
 - Labels were copied to CalmApp.
+- Deployments (the GitHub Pages pitch site) and the Actions run history: [deployments-and-actions.md](deployments-and-actions.md).
 - `raw/`: the full GitHub API data for all of the above.
 
 ## Details
@@ -19,7 +20,7 @@ CalmCampus-FV/CalmCampus was merged into CalmApp under `archive/` on 15 December
 - Topics: healthkit, ios, mental-health, mlx, on-device-ai, privacy-first, student-wellbeing, swift, swiftdata, swiftui, wellbeing
 - Created: 2026-03-25, last push: 2026-12-04
 - Labels: bug, dependencies, documentation, duplicate, enhancement, github_actions, good first issue, help wanted, invalid, question, wontfix
-- No wiki pages, discussions, GitHub Pages site, milestones or large files.
+- No wiki pages, discussions, milestones or large files. GitHub Pages was used for the pitch site and is now off.
 
 ## Issue #5: Claude setup test
 
