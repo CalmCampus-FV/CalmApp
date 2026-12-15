@@ -1,5 +1,8 @@
 # CalmCampus research and design archive
 
+> **This repository has moved into [CalmApp](https://github.com/CalmCampus-FV/CalmApp/tree/main/archive) and is kept read only.** Everything here is there too, with the same commits: the files in `archive/`, the tags as `archive/flutter-final`, `archive/Version-0.1.1` and `archive/v0.2.0`, the branches as `archive/<name>`, the pull requests, releases, deployments and Actions history in `archive/github/`, and issue #5 as CalmApp #34.
+
+
 [![CI](https://github.com/CalmCampus-FV/CalmCampus/actions/workflows/ci.yml/badge.svg)](https://github.com/CalmCampus-FV/CalmCampus/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
