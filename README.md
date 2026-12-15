@@ -15,7 +15,11 @@ CalmCampus is a short, private check-in that gives students a picture of how the
 
 This repository holds the native iOS app (SwiftUI + SwiftData, iOS 17+). The app is a weekly check-in of at most four skippable yes or no questions, in English, French and Dutch, with no accounts and no analytics. It is the first public version, for TestFlight and later the App Store. If the student chooses to connect it, the app also reads wellbeing data from Apple Health (sleep, activity, time in daylight, mindful minutes, heart rate, breathing and State of Mind) (read only, optional, processed only on the phone and never stored) and shows the past 7 days next to the student's own usual week. The Support tab follows the student's country (from the iPhone's region, changeable): its emergency number and national helplines, with a pointer to Find A Helpline for countries the app does not list yet. That code lives in `ios/CalmCampus/Health/`, and the HealthKit entitlement is declared in `ios/project.yml`. The earlier daily adaptive check-in planner is kept in `ios/Legacy/` for reference and its tests. Screen time is planned.
 
-The website lives in [CalmCampus-FV/CalmWeb](https://github.com/CalmCampus-FV/CalmWeb), university demos in [CalmCampus-FV/CalmUni](https://github.com/CalmCampus-FV/CalmUni), company demos in [CalmCampus-FV/CalmBiz](https://github.com/CalmCampus-FV/CalmBiz), and the research and design archive in [CalmCampus-FV/CalmCampus](https://github.com/CalmCampus-FV/CalmCampus).
+The website lives in [CalmCampus-FV/CalmWeb](https://github.com/CalmCampus-FV/CalmWeb), university demos in [CalmCampus-FV/CalmUni](https://github.com/CalmCampus-FV/CalmUni), and company demos in [CalmCampus-FV/CalmBiz](https://github.com/CalmCampus-FV/CalmBiz).
+
+## History
+
+CalmCampus started in March 2026 as a Flutter demo for the KU Leuven KICK Challenge, then became this native iOS app. The earlier repository is kept in [`archive/`](archive/) with its full history: the on-device ML research preview, an iOS feasibility spike and early design mockups. The Flutter demo is the tag `archive/flutter-final`. These are early prototypes; the app's current wording and scope are described above.
 
 ## Getting started
 
