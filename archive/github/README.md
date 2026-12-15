@@ -1,6 +1,6 @@
 # CalmCampus repository
 
-CalmCampus-FV/CalmCampus was merged into CalmApp under `archive/` on 15 December 2026, with its full history. The original repository is kept read only on GitHub.
+CalmCampus-FV/CalmCampus was merged into CalmApp under `archive/` on 15 December 2026, with its full history. The original repository was set to read only (archived) on GitHub the same day, after a last pull request (#10) added a note pointing here; that commit is in `archive/` too.
 
 ## Where everything went
 
@@ -18,6 +18,7 @@ CalmCampus-FV/CalmCampus was merged into CalmApp under `archive/` on 15 December
 - Description: Research and design archive for CalmCampus: on-device reframing model research (ml/), iOS feasibility spike and early design mockups. The app, website and demos live in CalmApp, CalmWeb, CalmUni and CalmBiz.
 - Website: https://calmcampus.app/
 - Topics: healthkit, ios, mental-health, mlx, on-device-ai, privacy-first, student-wellbeing, swift, swiftdata, swiftui, wellbeing
+- Archived: True
 - Created: 2026-03-25, last push: 2026-12-04
 - Labels: bug, dependencies, documentation, duplicate, enhancement, github_actions, good first issue, help wanted, invalid, question, wontfix
 - No wiki pages, discussions, milestones or large files. GitHub Pages was used for the pitch site and is now off.

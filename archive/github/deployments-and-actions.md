@@ -50,16 +50,16 @@ The pitch site in `docs/` was published with GitHub Pages to the `github-pages` 
 
 ## Actions runs
 
-116 workflow runs from 2026-04-27 to 2026-12-04. Their records are in `raw/actions-runs.json`; the logs GitHub still had (95 runs) are in Florian's local backup, `CalmCampus-backup-github/actions-logs/`. GitHub had already deleted the logs of 21 Pages runs from April and May (it keeps logs for 90 days).
+119 workflow runs from 2026-04-27 to 2026-12-15. Their records are in `raw/actions-runs.json`; the logs GitHub still had (98 runs) are in Florian's local backup, `CalmCampus-backup-github/actions-logs/`. GitHub had already deleted the logs of 21 Pages runs from April and May (it keeps logs for 90 days).
 
 | Workflow | Result | Runs |
 |---|---|---|
 | CI | failure | 6 |
-| CI | success | 55 |
+| CI | success | 57 |
 | Claude Code | skipped | 3 |
 | Claude Code | success | 1 |
 | Claude Code Review | failure | 1 |
-| Claude Code Review | success | 4 |
+| Claude Code Review | success | 5 |
 | github_actions in /. - Update #1634254307 | success | 1 |
 | github_actions in /. - Update #1634254390 | success | 1 |
 | github_actions in /. - Update #1670427160 | success | 1 |

@@ -12,3 +12,4 @@ The pull requests of CalmCampus-FV/CalmCampus, saved here on 15 December 2026 wh
 | [#7](pull-requests/07.md) | Update GitHub org URLs after the move to CalmCampus-FV | iPwnds | 2026-11-26 | merged 2026-11-26 | `chore/update-github-org-urls` |
 | [#8](pull-requests/08.md) | Give the Claude Code action write access so it can push branches | iPwnds | 2026-11-27 | merged 2026-11-27 | `chore/claude-actions-write-permissions` |
 | [#9](pull-requests/09.md) | Research and design archive: remove moved ios/ and web/, rewrite README | iPwnds | 2026-11-27 | merged 2026-11-27 | `chore/research-archive` |
+| [#10](pull-requests/10.md) | Point to CalmApp, where this repository now lives | iPwnds | 2026-12-15 | merged 2026-12-15 | `chore/moved-to-calmapp` |
