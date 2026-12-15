@@ -21,6 +21,9 @@ enum DebugScreens {
 
     static var exampleHealth: Bool { defaults.bool(forKey: "ccExampleHealth") }
 
+    /// -ccOpenResult YES opens this week's result from the home screen, as "See my result" does.
+    static var openResult: Bool { defaults.bool(forKey: "ccOpenResult") }
+
     /// -ccScroll center|bottom opens scrolling screens there, for screenshots of long screens.
     static var scrollAnchor: UnitPoint {
         switch defaults.string(forKey: "ccScroll") {
