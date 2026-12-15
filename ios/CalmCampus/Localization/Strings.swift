@@ -46,8 +46,19 @@ enum S: String, CaseIterable {
     case tagExams, tagIll, tagTravelled, tagSocial, tagNothing
     case dayLengthShorter, dayLengthLonger, dayLengthSame
     case languageAndCountryHeading
+    // CalmTeams only: the company code (texts in TeamsStrings.swift).
+    case companyTitle, companyLead, companyField, companyContinue, companyNoCode, companyUnknown, companyPrivacy
+    case companyHeading, companyNone, companyNoneAdvice, companyChange, companyEnter, companyRemove, companyByline, companyWelcome
 
-    func text(_ language: AppLanguage) -> String { Self.table[self]!.resolve(language) }
+    func text(_ language: AppLanguage) -> String { text(language, product: .current) }
+
+    /// In CalmTeams, the work version of a text where there is one; a shared text gets the
+    /// app's own name. Work and company texts are written as they should read.
+    func text(_ language: AppLanguage, product: Product) -> String {
+        if product == .teams, let own = Self.teamsTable[self] ?? Self.companyTable[self] { return own.resolve(language) }
+        let value = (Self.table[self] ?? Self.companyTable[self]!).resolve(language)
+        return product == .teams ? value.replacingOccurrences(of: "CalmCampus", with: "CalmTeams") : value
+    }
 
     private static func t(_ en: String, _ nl: String, _ fr: String) -> LocalizedText {
         LocalizedText(en: en, nl: nl, fr: fr)

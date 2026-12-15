@@ -11,20 +11,33 @@ struct AboutView: View {
     @State private var confirmDelete = false
     @State private var deleted = false
     @State private var reminderDenied = false
+    @State private var enteringCompany = false
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
                     VStack(alignment: .leading, spacing: 14) {
-                        Image("Wordmark").resizable().scaledToFit().frame(maxWidth: 200)
-                            .accessibilityLabel("CalmCampus")
+                        ProductWordmark(maxWidth: 200)
                         Text(settings.text(.aboutIntro)).fixedSize(horizontal: false, vertical: true)
                         Text(settings.text(.aboutCredit)).font(.footnote).foregroundStyle(Color.ccMuted)
                     }
                     .padding(.vertical, 8)
                 }
                 .listRowBackground(Color.ccCard)
+
+                if Product.current == .teams {
+                    Section {
+                        Text(settings.company?.name.resolve(settings.language) ?? settings.text(.companyNone))
+                        Button(settings.text(settings.company == nil ? .companyEnter : .companyChange)) { enteringCompany = true }
+                        if settings.company != nil {
+                            Button(settings.text(.companyRemove), role: .destructive) { settings.companyCode = nil }
+                        }
+                        Text(settings.text(.companyPrivacy)).font(.footnote).foregroundStyle(Color.ccMuted)
+                    } header: { Text(settings.text(.companyHeading)) }
+                    .listRowBackground(Color.ccCard)
+                    .sheet(isPresented: $enteringCompany) { CompanyCodeSheet() }
+                }
 
                 Section {
                     LanguagePicker().pickerStyle(.menu)
