@@ -24,13 +24,7 @@ The first public App Store / TestFlight version is a weekly check-in students ca
 
 ## CalmTeams by CalmCampus
 
-The same app for people at work, as a second target (`CalmTeams` in `ios/project.yml`) built from the same sources with the `CALMTEAMS` flag. `App/Product.swift` says which app is running. Its own bundle id (`app.calmcampus.teams`), name, build number (`TEAMS_PROJECT_VERSION`), Health permission texts and icon (`ios/CalmTeams/Resources`; the icon is drawn in `design/brand/logo/calmteams`: two rings sharing a tangent on the right and a terracotta dot, on ink).
-
-- The first screen asks for a company code (never a list of companies, so there is no public customer list and nobody lands on a company's support by picking a name). "I don't have a code" goes on with the national helplines only. The code can be entered, changed or removed later in Support and About.
-- `Support/Companies.swift`: a company is a code plus an `Institution` (services, the service for each result, local lines), shown in Support and on the result screen. `Companies.listed` stays empty until a company agrees in writing, and its contacts are only those it gives. Debug builds add an example company (code EXAMPLE) with no contacts.
-- Wording: `Localization/TeamsStrings.swift`. `teamsTable` replaces student wording with a work version (planning question, connection question, care text, welcome, about, the exams mark), `companyTable` holds the texts only CalmTeams shows, and shared texts get the name CalmTeams. Tests check every CalmTeams text with the same wording rules and that none talks about studies.
-- The employer never sees answers, the week or Health data, and the app sends nothing anywhere. No reports to companies, not even group totals.
-- The company code is a new stored setting: CalmTeams needs its own privacy policy in CalmDocs before any upload.
+The app for people at work lives in its own repository, [CalmCampus-FV/CalmTeams](https://github.com/CalmCampus-FV/CalmTeams). It started as a copy of this app (split from CalmApp at 8bdd281), so fixes to shared parts (check-in, scoring, Apple Health, week marks, support, reminder, delete) are made in both repositories.
 
 ## Commands
 
@@ -38,9 +32,6 @@ The same app for people at work, as a second target (`CalmTeams` in `ios/project
 cd ios && xcodegen generate && open -a Xcode CalmCampus.xcodeproj
 xcodebuild test -project ios/CalmCampus.xcodeproj -scheme CalmCampus \
   -destination 'platform=iOS Simulator,name=CC Test iPhone'
-# CalmTeams builds from the same sources; the tests above cover both apps.
-xcodebuild build -project ios/CalmCampus.xcodeproj -scheme CalmTeams \
-  -destination 'platform=iOS Simulator,name=CC Test iPhone' CODE_SIGNING_ALLOWED=NO
 ```
 
 `.xcodeproj` files are generated from `project.yml` (XcodeGen) and gitignored. Edit `project.yml`, not the project.

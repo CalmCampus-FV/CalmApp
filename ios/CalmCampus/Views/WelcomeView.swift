@@ -1,20 +1,8 @@
 import SwiftUI
 
-/// First launch: in CalmTeams the company code first, then what the app is, then the optional
-/// Apple Health step. The iOS permission sheet only opens when the person taps "Connect Apple
-/// Health"; "Not now" skips it.
+/// First launch: what CalmCampus is, then the optional Apple Health step. The iOS permission
+/// sheet only opens when the person taps "Connect Apple Health"; "Not now" skips it.
 struct WelcomeView: View {
-    var body: some View {
-        NavigationStack {
-            switch Product.current {
-            case .campus: WelcomeIntro()
-            case .teams: CompanyCodeStep()
-            }
-        }
-    }
-}
-
-struct WelcomeIntro: View {
     @Environment(AppSettings.self) private var settings
     @Environment(HealthModel.self) private var health
     @State private var showHealthStep = false
@@ -27,57 +15,59 @@ struct WelcomeIntro: View {
     ]
 
     var body: some View {
-        ScreenWithActions(spacing: 24) {
-            ProductWordmark()
-                .padding(.top, 24)
-            if let company = settings.company {
-                Kicker(text: settings.text(.companyWelcome, company.name.resolve(settings.language)), color: .ccSage)
-            }
-            Text(settings.text(.welcomeLead))
-                .font(.ccTitle3)
-                .fixedSize(horizontal: false, vertical: true)
-            Card {
-                ForEach(points, id: \.0) { point, symbol in
-                    HStack(alignment: .top, spacing: 14) {
-                        Image(systemName: symbol)
-                            .font(.body.weight(.semibold))
-                            .foregroundStyle(Color.ccSage)
-                            .frame(width: 34, height: 34)
-                            .background(Circle().fill(Color.ccSageWash))
-                            .accessibilityHidden(true)
-                        Text(settings.text(point))
-                            .fixedSize(horizontal: false, vertical: true)
+        NavigationStack {
+            ScreenWithActions(spacing: 24) {
+                Image("Wordmark")
+                    .resizable().scaledToFit()
+                    .frame(maxWidth: 260)
+                    .padding(.top, 24)
+                    .accessibilityLabel("CalmCampus")
+                Text(settings.text(.welcomeLead))
+                    .font(.ccTitle3)
+                    .fixedSize(horizontal: false, vertical: true)
+                Card {
+                    ForEach(points, id: \.0) { point, symbol in
+                        HStack(alignment: .top, spacing: 14) {
+                            Image(systemName: symbol)
+                                .font(.body.weight(.semibold))
+                                .foregroundStyle(Color.ccSage)
+                                .frame(width: 34, height: 34)
+                                .background(Circle().fill(Color.ccSageWash))
+                                .accessibilityHidden(true)
+                            Text(settings.text(point))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                 }
-            }
-            VStack(spacing: 4) {
-                HStack {
-                    Label(settings.text(.languageHeading), systemImage: "globe")
-                        .foregroundStyle(Color.ccMuted)
-                    Spacer()
-                    LanguagePicker().pickerStyle(.menu).labelsHidden()
+                VStack(spacing: 4) {
+                    HStack {
+                        Label(settings.text(.languageHeading), systemImage: "globe")
+                            .foregroundStyle(Color.ccMuted)
+                        Spacer()
+                        LanguagePicker().pickerStyle(.menu).labelsHidden()
+                    }
+                    HStack {
+                        Label(settings.text(.countryHeading), systemImage: "flag")
+                            .foregroundStyle(Color.ccMuted)
+                        Spacer()
+                        CountryPicker().pickerStyle(.menu).labelsHidden()
+                    }
                 }
-                HStack {
-                    Label(settings.text(.countryHeading), systemImage: "flag")
-                        .foregroundStyle(Color.ccMuted)
-                    Spacer()
-                    CountryPicker().pickerStyle(.menu).labelsHidden()
+            } actions: {
+                Button(settings.text(.welcomeStart)) {
+                    // Without Apple Health on this device there is nothing to ask.
+                    if health.state == .unavailable || settings.healthConnected {
+                        settings.welcomeSeen = true
+                    } else {
+                        showHealthStep = true
+                    }
                 }
+                .buttonStyle(.ccPrimary)
             }
-        } actions: {
-            Button(settings.text(.welcomeStart)) {
-                // Without Apple Health on this device there is nothing to ask.
-                if health.state == .unavailable || settings.healthConnected {
-                    settings.welcomeSeen = true
-                } else {
-                    showHealthStep = true
-                }
-            }
-            .buttonStyle(.ccPrimary)
+            .disclaimerFooter()
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(isPresented: $showHealthStep) { WelcomeHealthStep() }
         }
-        .disclaimerFooter()
-        .toolbar(.hidden, for: .navigationBar)
-        .navigationDestination(isPresented: $showHealthStep) { WelcomeHealthStep() }
     }
 }
 
