@@ -1,6 +1,6 @@
-# CalmCampus iOS app (CalmApp)
+# CalmCampus iOS app
 
-This repository is the native iOS app: SwiftUI + SwiftData, XcodeGen, in `ios/`. The website lives in [CalmCampus-FV/CalmWeb](https://github.com/CalmCampus-FV/CalmWeb), university demos and the reviewer preview web app in [CalmCampus-FV/CalmUni](https://github.com/CalmCampus-FV/CalmUni), company demos in [CalmCampus-FV/CalmBiz](https://github.com/CalmCampus-FV/CalmBiz). The earlier monorepo CalmCampus-FV/CalmCampus is merged into this repo under `archive/` (see below); the old repo was deleted on 16 Dec 2026, so this repo is the only copy on GitHub. App changes belong in this repo.
+This repository is the native iOS app: SwiftUI + SwiftData, XcodeGen, in `ios/`. The website lives in [CalmCampus-FV/CalmWeb](https://github.com/CalmCampus-FV/CalmWeb), university demos and the reviewer preview web app in [CalmCampus-FV/CalmUni](https://github.com/CalmCampus-FV/CalmUni), company demos in [CalmCampus-FV/CalmBiz](https://github.com/CalmCampus-FV/CalmBiz). The earlier monorepo CalmCampus-FV/CalmCampus is merged into this repo under `archive/` (see below); the old repo was deleted on 16 Dec 2026, so this repo is the only copy on GitHub. App changes belong in this repo. This repository was called CalmApp until 16 Dec 2026; old CalmApp links redirect here.
 
 ## Layout
 
@@ -25,7 +25,7 @@ The first public App Store / TestFlight version is a weekly check-in students ca
 
 ## CalmTeams by CalmCampus
 
-The app for people at work lives in its own repository, [CalmCampus-FV/CalmTeams](https://github.com/CalmCampus-FV/CalmTeams). It started as a copy of this app (split from CalmApp at 8bdd281), so fixes to shared parts (check-in, scoring, Apple Health, week marks, support, reminder, delete) are made in both repositories.
+The app for people at work lives in its own repository, [CalmCampus-FV/CalmTeams](https://github.com/CalmCampus-FV/CalmTeams). It started as a copy of this app (split from this repository at 8bdd281), so fixes to shared parts (check-in, scoring, Apple Health, week marks, support, reminder, delete) are made in both repositories.
 
 ## Commands
 
