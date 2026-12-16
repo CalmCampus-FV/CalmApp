@@ -4,10 +4,10 @@ import Foundation
 // French-speaking Belgian universities. Each points to the university's own student
 // psychologists or student health service.
 //
-// Checked on 14 December 2026 against each university's own page. A phone number or email is
+// Checked on 16 December 2026 against each university's own page. A phone number or email is
 // listed only where it appeared on that page; otherwise the card links to the page. Pages that
-// refused automated reading (Tilburg, ETH Zurich, Geneva) were found through search and should
-// be opened by hand before each release. Re-check every link before each release.
+// refused automated reading (Tilburg, Geneva) were found through search and should be opened
+// by hand before each release. Re-check every link before each release.
 
 extension SupportData {
     static let abroad: [Institution] = netherlands + luxembourg + switzerland + france + belgiumFrench
@@ -68,7 +68,7 @@ extension SupportData {
             email: "sgw@utwente.nl", phone: "053 489 2035"),
         uni("maastricht", "NL", name: "Maastricht University", short: "UM", purpose: .psychologists,
             link: "https://www.maastrichtuniversity.nl/support/during-your-studies/student-guidance/psychological-support",
-            linkNL: "https://www.maastrichtuniversity.nl/nl/support/tijdens-je-studie/psychische-ondersteuning"),
+            linkNL: "https://www.maastrichtuniversity.nl/nl/studeren/support/psychologische-ondersteuning"),
         uni("radboud", "NL", name: "Radboud University", nameNL: "Radboud Universiteit", short: "Radboud", purpose: .psychologists,
             note: LocalizedText(en: "Free of charge. Fill in the intake form linked on the website.",
                                 nl: "Gratis. Vul het aanmeldformulier in via de website.",
@@ -99,7 +99,7 @@ extension SupportData {
             short: "UZH", purpose: .counselling,
             link: "https://www.pbs.uzh.ch/en.html", email: "pbs@sib.uzh.ch", phone: "044 634 22 80"),
         uni("ethz", "CH", name: "ETH Zurich", nameFR: "ETH Zurich", short: "ETH", purpose: .counselling,
-            link: "https://ethz.ch/studierende/de/beratung/beratung-coaching"),
+            link: "https://ethz.ch/students/en/counselling/beratung-coaching.html"),
         uni("epfl", "CH", name: "EPFL", short: "EPFL", purpose: .counselling,
             note: LocalizedText(en: "EPFL pays for the first consultation. Later ones go through your health insurance. Book by email.",
                                 nl: "EPFL betaalt het eerste gesprek. De volgende gaan via je zorgverzekering. Afspraak maken per e-mail.",
