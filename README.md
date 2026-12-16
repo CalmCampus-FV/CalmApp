@@ -2,7 +2,7 @@
 
 **A privacy-first wellness check-in for university students. All answers stay on the phone.**
 
-[![CI](https://github.com/CalmCampus-FV/CalmApp/actions/workflows/ci.yml/badge.svg)](https://github.com/CalmCampus-FV/CalmApp/actions/workflows/ci.yml)
+[![CI](https://github.com/CalmCampus-FV/CalmCampus/actions/workflows/ci.yml/badge.svg)](https://github.com/CalmCampus-FV/CalmCampus/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 [calmcampus.app](https://calmcampus.app/)
