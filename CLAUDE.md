@@ -1,6 +1,6 @@
 # CalmCampus iOS app (CalmApp)
 
-This repository is the native iOS app: SwiftUI + SwiftData, XcodeGen, in `ios/`. The website lives in [CalmCampus-FV/CalmWeb](https://github.com/CalmCampus-FV/CalmWeb), university demos and the reviewer preview web app in [CalmCampus-FV/CalmUni](https://github.com/CalmCampus-FV/CalmUni), company demos in [CalmCampus-FV/CalmBiz](https://github.com/CalmCampus-FV/CalmBiz). The earlier monorepo CalmCampus-FV/CalmCampus is merged into this repo under `archive/` (see below); the old repo is kept read only. App changes belong in this repo.
+This repository is the native iOS app: SwiftUI + SwiftData, XcodeGen, in `ios/`. The website lives in [CalmCampus-FV/CalmWeb](https://github.com/CalmCampus-FV/CalmWeb), university demos and the reviewer preview web app in [CalmCampus-FV/CalmUni](https://github.com/CalmCampus-FV/CalmUni), company demos in [CalmCampus-FV/CalmBiz](https://github.com/CalmCampus-FV/CalmBiz). The earlier monorepo CalmCampus-FV/CalmCampus is merged into this repo under `archive/` (see below); the old repo was deleted on 16 Dec 2026, so this repo is the only copy on GitHub. App changes belong in this repo.
 
 ## Layout
 
